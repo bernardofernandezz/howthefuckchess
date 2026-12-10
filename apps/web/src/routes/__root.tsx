@@ -1,66 +1,43 @@
-import type { AppRouterClient } from "@howthefuckchess/api/routers/index";
 import { Toaster } from "@howthefuckchess/ui/components/sonner";
-import { createORPCClient } from "@orpc/client";
-import { createTanstackQueryUtils } from "@orpc/tanstack-query";
-import type { QueryClient } from "@tanstack/react-query";
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import { HeadContent, Outlet, createRootRouteWithContext } from "@tanstack/react-router";
-import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
-import { useState } from "react";
+import { createRootRouteWithContext, HeadContent, Outlet } from "@tanstack/react-router";
 
-import Header from "@/components/header";
-import { ThemeProvider } from "@/components/theme-provider";
-import { link, orpc } from "@/utils/orpc";
+import { ProgressProvider } from "@/lib/progress";
 
 import "../index.css";
 
-export interface RouterAppContext {
-  orpc: typeof orpc;
-  queryClient: QueryClient;
-}
+export interface RouterAppContext {}
 
 export const Route = createRootRouteWithContext<RouterAppContext>()({
   component: RootComponent,
   head: () => ({
     meta: [
-      {
-        title: "howthefuckchess",
-      },
+      { title: "howthefuckchess — learn the board properly" },
       {
         name: "description",
-        content: "howthefuckchess is a web application",
+        content:
+          "A nocturnal chess atelier: real lessons, sharp puzzles, old games, and bots that do not let you win.",
       },
+      { name: "theme-color", content: "#090a07" },
     ],
-    links: [
-      {
-        rel: "icon",
-        href: "/favicon.ico",
-      },
-    ],
+    links: [{ rel: "icon", href: "/favicon.ico" }],
   }),
 });
 
 function RootComponent() {
-  const [client] = useState<AppRouterClient>(() => createORPCClient(link));
-  const [orpcUtils] = useState(() => createTanstackQueryUtils(client));
-
   return (
-    <>
+    <ProgressProvider>
       <HeadContent />
-      <ThemeProvider
-        attribute="class"
-        defaultTheme="dark"
-        disableTransitionOnChange
-        storageKey="vite-ui-theme"
-      >
-        <div className="grid grid-rows-[auto_1fr] h-svh">
-          <Header />
-          <Outlet />
-        </div>
-        <Toaster richColors />
-      </ThemeProvider>
-      <TanStackRouterDevtools position="bottom-left" />
-      <ReactQueryDevtools position="bottom" buttonPosition="bottom-right" />
-    </>
+      <Outlet />
+      <Toaster
+        position="bottom-right"
+        toastOptions={{
+          style: {
+            background: "#171a11",
+            border: "1px solid rgba(236,240,222,0.14)",
+            color: "#f2eee1",
+          },
+        }}
+      />
+    </ProgressProvider>
   );
 }
