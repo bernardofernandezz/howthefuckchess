@@ -1,0 +1,3 @@
+{
+  "extends": "@howthefuckchess/config/tsconfig.base.json"
+}
