@@ -1,7 +1,16 @@
 import { Toaster } from "@howthefuckchess/ui/components/sonner";
-import { createRootRouteWithContext, HeadContent, Outlet } from "@tanstack/react-router";
+import {
+  createRootRouteWithContext,
+  HeadContent,
+  Navigate,
+  Outlet,
+  useLocation,
+} from "@tanstack/react-router";
+import type { ReactNode } from "react";
 
-import { ProgressProvider } from "@/lib/progress";
+import Loader from "@/components/loader";
+import { authClient } from "@/lib/auth-client";
+import { ProgressProvider, useProgress } from "@/lib/progress";
 
 import "../index.css";
 
@@ -27,7 +36,9 @@ function RootComponent() {
   return (
     <ProgressProvider>
       <HeadContent />
-      <Outlet />
+      <AccessGate>
+        <Outlet />
+      </AccessGate>
       <Toaster
         position="bottom-right"
         toastOptions={{
@@ -40,4 +51,16 @@ function RootComponent() {
       />
     </ProgressProvider>
   );
+}
+
+/** Everything except /welcome needs an account or an explicit "continue as guest". */
+function AccessGate({ children }: { children: ReactNode }) {
+  const { state } = useProgress();
+  const { data, error, isPending } = authClient.useSession();
+  const location = useLocation();
+  // An unreachable server (no 401) shouldn't lock out someone who signed in here: the app works offline.
+  const offlineAccount = state.access === "account" && error && error.status !== 401;
+  if (state.access === "guest" || data || offlineAccount || location.pathname === "/welcome") return children;
+  if (isPending) return <Loader />;
+  return <Navigate to="/welcome" search={{ redirect: location.href }} replace />;
 }

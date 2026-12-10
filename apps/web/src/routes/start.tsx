@@ -17,6 +17,7 @@ import { PieceGlyph } from "@/components/chess/piece-glyph";
 import { RoutineList } from "@/components/guide";
 import { chapterById } from "@/lib/content/lessons";
 import { planFor, type DailyMinutes } from "@/lib/content/library";
+import { authClient } from "@/lib/auth-client";
 import { useProgress, type LearnerGoal, type LearnerLevel } from "@/lib/progress";
 import type { PieceType } from "@/lib/chess";
 import { cn } from "@howthefuckchess/ui/lib/utils";
@@ -51,11 +52,12 @@ const START_FEN = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";
 function Onboarding() {
   const { state, completeOnboarding } = useProgress();
   const navigate = useNavigate();
+  const { data: session } = authClient.useSession();
   const returning = state.onboarded;
 
   // Step 0 is the welcome, 1–4 are questions, 5 is the plan.
   const [step, setStep] = useState(returning ? 1 : 0);
-  const [name, setName] = useState(state.profile.name);
+  const [name, setName] = useState(state.profile.name || session?.user.name || "");
   const [level, setLevel] = useState<LearnerLevel>(state.profile.level);
   const [goal, setGoal] = useState<LearnerGoal>(state.profile.goal);
   const [minutes, setMinutes] = useState<DailyMinutes>(state.profile.minutes);
@@ -118,7 +120,7 @@ function Onboarding() {
                 </div>
 
                 {step === 1 && (
-                  <Question title="What should we call you?" hint="It stays in this browser. No account needed.">
+                  <Question title="What should we call you?" hint="This is how we'll greet you.">
                     <input
                       value={name}
                       onChange={(event) => setName(event.target.value)}
@@ -255,7 +257,7 @@ function Welcome({ onStart }: { onStart: () => void }) {
       <button type="button" className="btn btn-primary btn-lg mt-8" onClick={onStart}>
         Get started <ArrowRight size={16} />
       </button>
-      <p className="label mt-3">About a minute. Free, no account.</p>
+      <p className="label mt-3">About a minute.</p>
     </div>
   );
 }

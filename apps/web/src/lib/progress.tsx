@@ -47,6 +47,11 @@ export interface GameRecord {
 }
 
 export interface ProgressState {
+  /**
+   * How the learner chose to get in on /welcome. "account" is only a hint for
+   * when the server can't be reached; the session cookie is the real proof.
+   */
+  access: "guest" | "account" | null;
   onboarded: boolean;
   profile: Profile;
   xp: number;
@@ -75,6 +80,7 @@ export interface ProgressState {
 const STORAGE_KEY = "htfc.progress.v1";
 
 const DEFAULT_STATE: ProgressState = {
+  access: null,
   onboarded: false,
   profile: {
     name: "",
@@ -182,6 +188,7 @@ export function rankForXp(xp: number) {
 interface ProgressContextValue {
   state: ProgressState;
   setSound: (enabled: boolean) => void;
+  setAccess: (access: ProgressState["access"]) => void;
   completeOnboarding: (payload: {
     name: string;
     level: LearnerLevel;
@@ -217,6 +224,10 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
   const setSound = useCallback((enabled: boolean) => {
     setState((current) => ({ ...current, sound: enabled }));
+  }, []);
+
+  const setAccess = useCallback((access: ProgressState["access"]) => {
+    setState((current) => ({ ...current, access }));
   }, []);
 
   const completeOnboarding = useCallback<ProgressContextValue["completeOnboarding"]>((payload) => {
@@ -467,13 +478,15 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
   const reset = useCallback(() => {
     window.localStorage.removeItem(STORAGE_KEY);
-    setState(DEFAULT_STATE);
+    // Wiping progress is not signing out.
+    setState((current) => ({ ...DEFAULT_STATE, access: current.access }));
   }, []);
 
   const value = useMemo<ProgressContextValue>(
     () => ({
       state,
       setSound,
+      setAccess,
       completeOnboarding,
       completeLesson,
       saveStepMemory,
@@ -489,6 +502,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     [
       state,
       setSound,
+      setAccess,
       completeOnboarding,
       completeLesson,
       saveStepMemory,
