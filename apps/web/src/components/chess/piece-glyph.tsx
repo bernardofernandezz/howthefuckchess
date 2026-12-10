@@ -1,6 +1,23 @@
 import type { Color, PieceType } from "@/lib/chess";
 import { cn } from "@howthefuckchess/ui/lib/utils";
 
+// Chess pieces by Colin M.L. Burnett (Cburnett), used under the BSD licence.
+// https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces
+const PIECES: Record<`${Color}${PieceType}`, string> = {
+  wk: "<g fill=\"none\" fill-rule=\"evenodd\" stroke=\"#000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><path stroke-linejoin=\"miter\" d=\"M22.5 11.63V6M20 8h5\"/><path fill=\"#fff\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\" d=\"M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5\"/><path fill=\"#fff\" d=\"M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10z\"/><path d=\"M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0\"/></g>",
+  wq: "<g fill=\"#fff\" fill-rule=\"evenodd\" stroke=\"#000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><path d=\"M8 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0m16.5-4.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0M41 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M16 8.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0M33 9a2 2 0 1 1-4 0 2 2 0 1 1 4 0\"/><path stroke-linecap=\"butt\" d=\"M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-14V25L7 14z\"/><path stroke-linecap=\"butt\" d=\"M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z\"/><path fill=\"none\" d=\"M11.5 30c3.5-1 18.5-1 22 0M12 33.5c6-1 15-1 21 0\"/></g>",
+  wr: "<g fill=\"#fff\" fill-rule=\"evenodd\" stroke=\"#000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><path stroke-linecap=\"butt\" d=\"M9 39h27v-3H9zm3-3v-4h21v4zm-1-22V9h4v2h5V9h5v2h5V9h4v5\"/><path d=\"m34 14-3 3H14l-3-3\"/><path stroke-linecap=\"butt\" stroke-linejoin=\"miter\" d=\"M31 17v12.5H14V17\"/><path d=\"m31 29.5 1.5 2.5h-20l1.5-2.5\"/><path fill=\"none\" stroke-linejoin=\"miter\" d=\"M11 14h23\"/></g>",
+  wb: "<g fill=\"none\" fill-rule=\"evenodd\" stroke=\"#000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><g fill=\"#fff\" stroke-linecap=\"butt\"><path d=\"M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.35.49-2.32.47-3-.5 1.35-1.94 3-2 3-2z\"/><path d=\"M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z\"/><path d=\"M25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z\"/></g><path stroke-linejoin=\"miter\" d=\"M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5\"/></g>",
+  wn: "<g fill=\"none\" fill-rule=\"evenodd\" stroke=\"#000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><path fill=\"#fff\" d=\"M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21\"/><path fill=\"#fff\" d=\"M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3\"/><path fill=\"#000\" d=\"M9.5 25.5a.5.5 0 1 1-1 0 .5.5 0 1 1 1 0m5.433-9.75a.5 1.5 30 1 1-.866-.5.5 1.5 30 1 1 .866.5\"/></g>",
+  wp: "<path fill=\"#fff\" stroke=\"#000\" stroke-linecap=\"round\" stroke-width=\"1.5\" d=\"M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z\"/>",
+  bk: "<g fill=\"none\" fill-rule=\"evenodd\" stroke=\"#000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><path stroke-linejoin=\"miter\" d=\"M22.5 11.6V6\"/><path fill=\"#000\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\" d=\"M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5\"/><path fill=\"#000\" d=\"M11.5 37a22.3 22.3 0 0 0 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10z\"/><path stroke-linejoin=\"miter\" d=\"M20 8h5\"/><path stroke=\"#ececec\" d=\"M32 29.5s8.5-4 6-9.7C34.1 14 25 18 22.5 24.6v2.1-2.1C20 18 9.9 14 7 19.9c-2.5 5.6 4.8 9 4.8 9\"/><path stroke=\"#ececec\" d=\"M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0\"/></g>",
+  bq: "<g fill-rule=\"evenodd\" stroke=\"#000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><g stroke=\"none\"><circle cx=\"6\" cy=\"12\" r=\"2.75\"/><circle cx=\"14\" cy=\"9\" r=\"2.75\"/><circle cx=\"22.5\" cy=\"8\" r=\"2.75\"/><circle cx=\"31\" cy=\"9\" r=\"2.75\"/><circle cx=\"39\" cy=\"12\" r=\"2.75\"/></g><path stroke-linecap=\"butt\" d=\"M9 26c8.5-1.5 21-1.5 27 0l2.5-12.5L31 25l-.3-14.1-5.2 13.6-3-14.5-3 14.5-5.2-13.6L14 25 6.5 13.5z\"/><path stroke-linecap=\"butt\" d=\"M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z\"/><path fill=\"none\" stroke-linecap=\"butt\" d=\"M11 38.5a35 35 1 0 0 23 0\"/><path fill=\"none\" stroke=\"#ececec\" d=\"M11 29a35 35 1 0 1 23 0m-21.5 2.5h20m-21 3a35 35 1 0 0 22 0m-23 3a35 35 1 0 0 24 0\"/></g>",
+  br: "<g fill-rule=\"evenodd\" stroke=\"#000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><path stroke-linecap=\"butt\" d=\"M9 39h27v-3H9zm3.5-7 1.5-2.5h17l1.5 2.5zm-.5 4v-4h21v4z\"/><path stroke-linecap=\"butt\" stroke-linejoin=\"miter\" d=\"M14 29.5v-13h17v13z\"/><path stroke-linecap=\"butt\" d=\"M14 16.5 11 14h23l-3 2.5zM11 14V9h4v2h5V9h5v2h5V9h4v5z\"/><path fill=\"none\" stroke=\"#ececec\" stroke-linejoin=\"miter\" stroke-width=\"1\" d=\"M12 35.5h21m-20-4h19m-18-2h17m-17-13h17M11 14h23\"/></g>",
+  bb: "<g fill=\"none\" fill-rule=\"evenodd\" stroke=\"#000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><g fill=\"#000\" stroke-linecap=\"butt\"><path d=\"M9 36c3.4-1 10.1.4 13.5-2 3.4 2.4 10.1 1 13.5 2 0 0 1.6.5 3 2-.7 1-1.6 1-3 .5-3.4-1-10.1.5-13.5-1-3.4 1.5-10.1 0-13.5 1-1.4.5-2.3.5-3-.5 1.4-2 3-2 3-2z\"/><path d=\"M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z\"/><path d=\"M25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z\"/></g><path stroke=\"#ececec\" stroke-linejoin=\"miter\" d=\"M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5\"/></g>",
+  bn: "<g fill=\"none\" fill-rule=\"evenodd\" stroke=\"#000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><path fill=\"#000\" d=\"M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21\"/><path fill=\"#000\" d=\"M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.04-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-1-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-2 2.5-3c1 0 1 3 1 3\"/><path fill=\"#ececec\" stroke=\"#ececec\" d=\"M9.5 25.5a.5.5 0 1 1-1 0 .5.5 0 1 1 1 0m5.43-9.75a.5 1.5 30 1 1-.86-.5.5 1.5 30 1 1 .86.5\"/><path fill=\"#ececec\" stroke=\"none\" d=\"m24.55 10.4-.45 1.45.5.15c3.15 1 5.65 2.49 7.9 6.75S35.75 29.06 35.25 39l-.05.5h2.25l.05-.5c.5-10.06-.88-16.85-3.25-21.34s-5.79-6.64-9.19-7.16z\"/></g>",
+  bp: "<path stroke=\"#000\" stroke-linecap=\"round\" stroke-width=\"1.5\" d=\"M22.5 9a4 4 0 0 0-3.22 6.38 6.48 6.48 0 0 0-.87 10.65c-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47a6.46 6.46 0 0 0-.87-10.65A4.01 4.01 0 0 0 22.5 9z\"/>",
+};
+
 interface PieceGlyphProps {
   type: PieceType;
   color: Color;
@@ -9,97 +26,13 @@ interface PieceGlyphProps {
 }
 
 export function PieceGlyph({ type, color, className, ghost = false }: PieceGlyphProps) {
-  const fill = color === "w" ? "#f3edda" : "#191c12";
-  const stroke = color === "w" ? "#25281b" : "#d9dfc9";
-  const detail = color === "w" ? "#3f4332" : "#b9c3a7";
-  const common = {
-    fill,
-    stroke,
-    strokeWidth: 1.6,
-    strokeLinejoin: "round" as const,
-    strokeLinecap: "round" as const,
-  };
-  const detailStroke = {
-    fill: "none",
-    stroke: detail,
-    strokeWidth: 1.1,
-    strokeLinecap: "round" as const,
-    opacity: 0.7,
-  };
-
   return (
     <svg
-      viewBox="0 0 48 48"
-      role="img"
+      viewBox="0 0 45 45"
       aria-hidden="true"
       className={cn("piece", ghost && "opacity-35", className)}
-    >
-      {type === "p" && (
-        <g {...common}>
-          <circle cx="24" cy="13.5" r="6.2" />
-          <path d="M21.1 19.5c.1 3.2-.7 5.5-2.9 8.4h11.6c-2.2-2.9-3-5.2-2.9-8.4Z" />
-          <path d="M16.2 31.2h15.6l2.7 4.9H13.5Z" />
-          <path d="M11.8 40.2h24.4l-1.5-4.1H13.3Z" />
-          <path d="M18.2 27.9h11.6" {...detailStroke} />
-        </g>
-      )}
-
-      {type === "n" && (
-        <g {...common}>
-          <path d="M30.9 11.2 32 5.4l4.4 7.4c3.1 2.1 4.9 5.4 4.9 9.4 0 4.3-2.2 7.6-5.3 10.6l-1.2 7.7H18l.7-8.1c.2-2.9 1.5-5.4 3.8-7.2-2.8-2.4-4.2-5.2-4.2-8.2 0-5.4 4.4-9.8 9.8-9.8h2.8Z" />
-          <path d="M30.9 11.2c1.8 1.4 3 3.4 3.6 5.6" {...detailStroke} />
-          <path d="M22.2 29.2c3.3 1.2 5.9 3.8 7.1 7.2" {...detailStroke} />
-          <path d="M18 34.2h13" {...detailStroke} />
-          <circle cx="38.2" cy="20.6" r="1.25" fill={detail} stroke="none" />
-          <path d="M42.1 27.1c1-1.1 1.5-2.5 1.5-4.1" {...detailStroke} />
-          <path d="M11.4 40.2h25.4L35.2 36H13.3Z" />
-        </g>
-      )}
-
-      {type === "b" && (
-        <g {...common}>
-          <circle cx="24" cy="8.2" r="2.6" />
-          <path d="M23.2 11.4c-4.1 4.4-7 8.4-6.6 12.4.4 3.6 3.3 5.6 7.4 5.6s6.9-2 7.3-5.6c.4-4-2.5-8-6.6-12.4Z" />
-          <path d="M24 14.9v10.7M21.2 20.2h5.6" {...detailStroke} />
-          <path d="M17.4 29.3h13.2l2 5.5H15.4Z" />
-          <path d="M11.8 40.2h24.4l-1.5-4.1H13.3Z" />
-          <path d="M19.2 32.1h9.6" {...detailStroke} />
-        </g>
-      )}
-
-      {type === "r" && (
-        <g {...common}>
-          <path d="M14.2 10.5h5.1v4.2h3.5v-4.2h2.4v4.2h3.5v-4.2h5.1v9.7H14.2Z" />
-          <path d="M16.6 20.2h14.8l-2 12.3H18.6Z" />
-          <path d="M15.7 32.5h16.6l2.2 3.9H13.5Z" />
-          <path d="M11.8 40.2h24.4l-1.5-4.1H13.3Z" />
-          <path d="M18.7 24.3h10.6M19.9 28.4h9.2" {...detailStroke} />
-        </g>
-      )}
-
-      {type === "q" && (
-        <g {...common}>
-          <circle cx="13.2" cy="12.1" r="2.4" />
-          <circle cx="24" cy="8.1" r="2.4" />
-          <circle cx="34.8" cy="12.1" r="2.4" />
-          <path d="m13.2 14.2 3.5 6.2L24 10.7l7.3 9.7 3.5-6.2 2.1 12.4H11.1Z" />
-          <path d="M17.9 26.2h12.2l1.5 7.6H16.4Z" />
-          <path d="M14.9 33.8h18.2l2.1 3.7H12.8Z" />
-          <path d="M11.8 40.2h24.4l-1.5-4.1H13.3Z" />
-          <path d="M21 28.9h6M20.2 31.5h7.6" {...detailStroke} />
-        </g>
-      )}
-
-      {type === "k" && (
-        <g {...common}>
-          <path d="M21.7 4.6h4.6v3.2h3.2V12h-3.2v3.1h-4.6V12h-3.2V7.8h3.2Z" />
-          <path d="M16.2 19.2c.1-2.1 2.2-3.3 4-2.4l1.7-1.9 2.1 1.9 2.1-1.9 1.7 1.9c1.8-.9 3.9.3 4 2.4l-1.7 8.8H17.9Z" />
-          <path d="M18.9 26.6h10.2l1.4 7.2H17.5Z" />
-          <path d="M14.9 33.8h18.2l2.1 3.7H12.8Z" />
-          <path d="M11.8 40.2h24.4l-1.5-4.1H13.3Z" />
-          <path d="M20.5 22.3h7M21.7 29.3h4.6" {...detailStroke} />
-        </g>
-      )}
-    </svg>
+      // Static markup from the table above, never user input.
+      dangerouslySetInnerHTML={{ __html: PIECES[`${color}${type}`] }}
+    />
   );
 }

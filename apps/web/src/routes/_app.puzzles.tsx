@@ -8,7 +8,6 @@ import {
   RotateCcw,
   Target,
   Trophy,
-  Zap,
 } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 
@@ -38,14 +37,9 @@ function Puzzles() {
   return (
     <div className="mx-auto w-full max-w-[1180px] px-4 py-7 md:px-7 md:py-9">
       <PageHeader
-        eyebrow={`The Gauntlet · ${PUZZLES.length} positions`}
-        title={
-          <>
-            Find the move
-            <br className="hidden sm:block" /> the <span className="serif-italic font-normal text-[var(--coral)]">position</span> wants.
-          </>
-        }
-        lede="No multiple choice. No mercy timer. You play the move, the board answers, and the explanation arrives only after you've earned it."
+        title="Puzzles"
+        lede="Find the best move. Each puzzle explains the idea once you have solved it, and your rating adjusts as you go."
+        meta={`${PUZZLES.length} puzzles`}
         aside={
           <div className="surface flex items-center gap-5 px-5 py-4">
             <StatBlock label="Puzzle rating" value={state.puzzleRating} accent />
@@ -57,7 +51,7 @@ function Puzzles() {
 
       {/* Daily strip */}
       <div className="surface mt-6 flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center">
-        <span className={`tag shrink-0 ${dailyDone ? "tag-signal" : "tag-coral"}`}>
+        <span className={`tag shrink-0 ${dailyDone ? "tag-signal" : ""}`}>
           <Flame size={10} /> {dailyDone ? "Daily solved" : "Daily position"}
         </span>
         <p className="min-w-0 flex-1 text-[13px] text-[var(--bone-dim)]">
@@ -88,9 +82,9 @@ function Puzzles() {
                 key={theme}
                 type="button"
                 onClick={() => setFilter(theme)}
-                className={`rounded-full border px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] transition-colors ${
+                className={`rounded-full border px-2.5 py-1 label transition-colors ${
                   filter === theme
-                    ? "border-[var(--coral)]/50 bg-[var(--coral)]/[0.09] text-[var(--coral)]"
+                    ? "border-[var(--signal)]/50 bg-[var(--signal)]/[0.09] text-[var(--signal)]"
                     : "border-[var(--line)] text-[var(--muted)] hover:border-[var(--line-strong)] hover:text-[var(--bone)]"
                 }`}
               >
@@ -108,18 +102,18 @@ function Puzzles() {
                   key={puzzle.id}
                   type="button"
                   onClick={() => setSelectedId(puzzle.id)}
-                  className={`group flex w-full items-center gap-3 rounded-lg px-2.5 py-2.5 text-left transition-colors ${
-                    active ? "bg-[var(--coral)]/[0.08]" : "hover:bg-white/[0.03]"
+                  className={`group flex w-full items-center gap-3 rounded-[var(--radius-tile)] px-2.5 py-2.5 text-left transition-colors ${
+                    active ? "bg-[var(--signal)]/[0.08]" : "hover:bg-white/[0.03]"
                   }`}
                 >
                   <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border ${done ? "border-[var(--signal)]/60 text-[var(--signal)]" : "border-[var(--line)] text-[var(--muted-2)]"}`}>
                     {done ? <Check size={12} strokeWidth={3} /> : <Target size={12} />}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className={`block truncate text-[12.5px] font-medium ${active ? "text-[var(--coral)]" : "text-[var(--bone)]"}`}>
+                    <span className={`block truncate text-[12.5px] font-medium ${active ? "text-[var(--signal)]" : "text-[var(--bone)]"}`}>
                       {puzzle.title}
                     </span>
-                    <span className="mt-0.5 block truncate font-mono text-[8.5px] uppercase tracking-[0.06em] text-[var(--muted-2)]">
+                    <span className="mt-0.5 block truncate label text-[var(--muted-2)]">
                       {puzzle.theme} · {puzzle.rating}
                     </span>
                   </span>
@@ -132,17 +126,17 @@ function Puzzles() {
           <div className="surface p-4">
             <div className="flex items-center justify-between">
               <p className="eyebrow">Accuracy</p>
-              <Trophy size={14} className="text-[var(--amber)]" />
+              <Trophy size={14} className="text-[var(--muted)]" />
             </div>
             <p className="mt-2 text-[13px] leading-relaxed text-[var(--muted)]">
-              Your rating moves with every attempt, not just the wins. Miss an easy one and it notices.
+              Your rating changes with every attempt. Missing an easier puzzle costs more than missing a hard one.
             </p>
             <Meter
               value={Math.max(0, Math.min(1, (state.puzzleRating - 400) / 1200))}
               tone="amber"
               className="mt-3"
             />
-            <div className="mt-1.5 flex justify-between font-mono text-[9px] uppercase tracking-[0.08em] text-[var(--muted-2)]">
+            <div className="mt-1.5 flex justify-between label text-[var(--muted-2)]">
               <span>400</span>
               <span>{state.puzzleRating}</span>
               <span>1600</span>
@@ -291,7 +285,7 @@ function PuzzleSolver({ puzzle, onNext }: { puzzle: Puzzle; onNext: () => void }
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--line)] px-4 py-4 md:px-5">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="tag tag-coral"><Target size={10} /> {puzzle.theme}</span>
+            <span className="tag"><Target size={10} /> {puzzle.theme}</span>
             <span className="tag">{puzzle.rating}</span>
             {previouslySolved && <span className="tag tag-signal"><Check size={9} /> Solved</span>}
           </div>
@@ -299,7 +293,7 @@ function PuzzleSolver({ puzzle, onNext }: { puzzle: Puzzle; onNext: () => void }
           <p className="mt-1 max-w-lg text-[13px] leading-relaxed text-[var(--muted)]">{puzzle.brief}</p>
         </div>
         <div className="text-right">
-          <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-[var(--muted-2)]">Attempts</p>
+          <p className="label text-[var(--muted-2)]">Attempts</p>
           <p className="mt-1 text-xl font-semibold tabular text-[var(--bone)]">{attempts}</p>
         </div>
       </div>
@@ -316,7 +310,7 @@ function PuzzleSolver({ puzzle, onNext }: { puzzle: Puzzle; onNext: () => void }
               orientation={puzzle.orientation ?? "w"}
             />
           </div>
-          <div className="mt-2 flex items-center justify-between font-mono text-[8.5px] uppercase tracking-[0.1em] text-[var(--muted-2)]">
+          <div className="mt-2 flex items-center justify-between label text-[var(--muted-2)]">
             <span>{solved ? "Position solved" : "You are White · find the best move"}</span>
             <span>{moveLog.length ? moveLog.join(" ") : "No moves yet"}</span>
           </div>
@@ -327,17 +321,17 @@ function PuzzleSolver({ puzzle, onNext }: { puzzle: Puzzle; onNext: () => void }
             <>
               <p className="eyebrow">The brief</p>
               <p className="mt-2 text-[12.5px] leading-relaxed text-[var(--muted)]">
-                Every puzzle here has a single point. It may take more than one move; the board will answer.
+                Each puzzle has one idea to find. Some take several moves; the opponent replies automatically.
               </p>
 
               {wrong && (
-                <p className="mt-3 rounded-lg border border-[var(--coral)]/30 bg-[var(--coral)]/[0.06] px-3 py-2 text-[11.5px] leading-relaxed text-[var(--coral)]">
+                <p className="mt-3 rounded-[var(--radius-tile)] border border-[var(--coral)]/30 bg-[var(--coral)]/[0.06] px-3 py-2 text-[11.5px] leading-relaxed text-[var(--coral)]">
                   {wrong}
                 </p>
               )}
 
               {hint && (
-                <p className="mt-3 rounded-lg border border-[var(--amber)]/25 bg-[var(--amber)]/[0.05] px-3 py-2 text-[11.5px] leading-relaxed text-[var(--bone-dim)]">
+                <p className="mt-3 rounded-[var(--radius-tile)] border border-[var(--amber)]/25 bg-[var(--amber)]/[0.05] px-3 py-2 text-[11.5px] leading-relaxed text-[var(--bone-dim)]">
                   {puzzle.hint}
                 </p>
               )}
@@ -355,15 +349,15 @@ function PuzzleSolver({ puzzle, onNext }: { puzzle: Puzzle; onNext: () => void }
 
           {solved && (
             <div className="enter-up">
-              <span className="tag tag-signal"><Zap size={10} /> Solved</span>
+              <span className="tag tag-signal"><Check size={10} strokeWidth={3} /> Solved</span>
               <p className="mt-3 text-[15px] font-semibold text-[var(--bone)]">That's the point of the position.</p>
               <p className="mt-2 text-[12px] leading-[1.7] text-[var(--muted)]">{puzzle.why}</p>
-              <div className="mt-4 rounded-lg border border-[var(--signal)]/20 bg-[var(--signal)]/[0.04] px-3 py-2">
-                <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.08em]">
+              <div className="mt-4 rounded-[var(--radius-tile)] border border-[var(--signal)]/20 bg-[var(--signal)]/[0.04] px-3 py-2">
+                <div className="flex items-center justify-between label">
                   <span className="text-[var(--muted-2)]">Rating</span>
                   <span className="text-[var(--signal)]">{state.puzzleRating}</span>
                 </div>
-                <div className="mt-1.5 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.08em]">
+                <div className="mt-1.5 flex items-center justify-between label">
                   <span className="text-[var(--muted-2)]">XP</span>
                   <span className="text-[var(--bone-dim)]">+25</span>
                 </div>
@@ -381,7 +375,7 @@ function PuzzleSolver({ puzzle, onNext }: { puzzle: Puzzle; onNext: () => void }
 
           {solved && (
             <div className="mt-5 border-t border-[var(--line)] pt-3">
-              <p className="font-mono text-[8px] uppercase tracking-[0.12em] text-[var(--muted-2)]">The line</p>
+              <p className="label text-[var(--muted-2)]">The line</p>
               <p className="mt-2 flex flex-wrap gap-1.5 font-mono text-[11px] text-[var(--bone-dim)]">
                 {moveLog.map((move, index) => (
                   <span key={`${move}-${index}`} className="rounded bg-white/[0.05] px-1.5 py-0.5">{move}</span>

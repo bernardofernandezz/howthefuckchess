@@ -734,3 +734,55 @@ export function materialCount(chess: Chess, color: Color): number {
   }
   return total;
 }
+
+const POINTS: Record<PieceType, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+
+/** Pieces one side is ahead by, type by type, plus the point difference (White minus Black). */
+export function imbalance(board: (Piece | null)[]): { w: PieceType[]; b: PieceType[]; score: number } {
+  const count = { w: {} as Record<string, number>, b: {} as Record<string, number> };
+  let score = 0;
+  for (const piece of board) {
+    if (!piece || piece.type === "k") continue;
+    count[piece.color][piece.type] = (count[piece.color][piece.type] ?? 0) + 1;
+    score += (piece.color === "w" ? 1 : -1) * POINTS[piece.type];
+  }
+  const result = { w: [] as PieceType[], b: [] as PieceType[], score };
+  for (const type of ["q", "r", "b", "n", "p"] as const) {
+    const diff = (count.w[type] ?? 0) - (count.b[type] ?? 0);
+    const side = diff > 0 ? result.w : result.b;
+    for (let i = 0; i < Math.abs(diff); i += 1) side.push(type);
+  }
+  return result;
+}
+
+/**
+ * Which pieces travelled between two positions, as [from, to] pairs, so the board
+ * can slide them. Captured pieces simply vanish; a promotion slides the pawn.
+ */
+export function slides(before: (Piece | null)[], after: (Piece | null)[]): [number, number][] {
+  const same = (a: Piece | null, b: Piece | null) => a?.type === b?.type && a?.color === b?.color;
+  const left: number[] = [];
+  const arrived: number[] = [];
+  for (let square = 0; square < 64; square += 1) {
+    if (same(before[square] ?? null, after[square] ?? null)) continue;
+    if (before[square]) left.push(square);
+    if (after[square]) arrived.push(square);
+  }
+  // One move touches at most four squares (castling). Anything bigger is a jump: snap.
+  if (left.length + arrived.length > 4) return [];
+  const pairs: [number, number][] = [];
+  for (const to of arrived) {
+    const piece = after[to]!;
+    let index = left.findIndex((from) => from !== to && same(before[from]!, piece));
+    // Promotion: the pawn that left becomes the piece that arrived.
+    if (index < 0) {
+      index = left.findIndex(
+        (from) => from !== to && before[from]!.type === "p" && before[from]!.color === piece.color && rankOf(to) % 7 === 0,
+      );
+    }
+    if (index < 0) continue;
+    pairs.push([left[index]!, to]);
+    left.splice(index, 1);
+  }
+  return pairs;
+}

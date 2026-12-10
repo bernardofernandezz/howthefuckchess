@@ -8,7 +8,6 @@ import {
   Crown,
   Lightbulb,
   RotateCcw,
-  Sparkles,
   Volume2,
   VolumeX,
   X,
@@ -52,6 +51,8 @@ function LessonPlayer({ lesson, chapter }: { lesson: Lesson; chapter: Chapter })
     : Math.min(state.stepMemory[lesson.id] ?? 0, lesson.steps.length - 1);
   const [stepIndex, setStepIndex] = useState(initialStep);
   const [fen, setFen] = useState(lesson.steps[initialStep]?.fen ?? lesson.steps[0].fen);
+  // A new step is a new position, not a move: remount the board so nothing slides.
+  const [boardKey, setBoardKey] = useState(0);
   const [lastMove, setLastMove] = useState<{ from: number; to: number } | null>(null);
   const [sequenceIndex, setSequenceIndex] = useState(0);
   const [selectedChoice, setSelectedChoice] = useState<string | null>(null);
@@ -72,6 +73,7 @@ function LessonPlayer({ lesson, chapter }: { lesson: Lesson; chapter: Chapter })
   useEffect(() => {
     if (timer.current) window.clearTimeout(timer.current);
     setFen(lesson.steps[stepIndex].fen);
+    setBoardKey((key) => key + 1);
     setLastMove(null);
     setSequenceIndex(0);
     setSelectedChoice(null);
@@ -202,7 +204,7 @@ function LessonPlayer({ lesson, chapter }: { lesson: Lesson; chapter: Chapter })
             <Link to="/learn" className="icon-btn" aria-label="Back to the map">
               <ArrowLeft size={17} />
             </Link>
-            <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--muted-2)]">
+            <span className="label text-[var(--muted-2)]">
               Lesson complete · {chapter.title}
             </span>
             <button type="button" className="icon-btn" onClick={() => setSound(!state.sound)} aria-label="Toggle sound">
@@ -211,15 +213,14 @@ function LessonPlayer({ lesson, chapter }: { lesson: Lesson; chapter: Chapter })
           </div>
 
           <div className="flex flex-1 flex-col items-center justify-center py-10">
-            <div className="enter-up relative w-full max-w-3xl overflow-hidden rounded-[26px] border border-[var(--line)] bg-[var(--surface)] p-6 md:p-10">
-              <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[var(--signal)]/[0.08] blur-3xl" />
+            <div className="enter-up relative w-full max-w-3xl overflow-hidden rounded-[var(--radius-card)] border border-[var(--line)] bg-[var(--surface)] p-6 md:p-10">
               <div className="relative grid items-center gap-8 md:grid-cols-[1fr_240px]">
                 <div>
                   <span className="tag tag-signal"><Crown size={10} /> Room cleared</span>
-                  <h1 className="display mt-4 text-[clamp(2.5rem,6vw,4.6rem)] text-[var(--bone)]">
+                  <h1 className="display mt-4 text-[clamp(2rem,4vw,3rem)] text-[var(--bone)]">
                     You saw it.
                     <br />
-                    <span className="serif-italic font-normal text-[var(--signal)]">Now keep it.</span>
+                    <span className="font-normal text-[var(--muted)]">Now keep it.</span>
                   </h1>
                   <p className="mt-4 max-w-md text-[14px] leading-relaxed text-[var(--muted)]">
                     {mistakes === 0
@@ -228,15 +229,15 @@ function LessonPlayer({ lesson, chapter }: { lesson: Lesson; chapter: Chapter })
                   </p>
                   <div className="mt-6 flex flex-wrap gap-6 border-t border-[var(--line)] pt-5">
                     <div>
-                      <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-[var(--muted-2)]">XP earned</p>
+                      <p className="label text-[var(--muted-2)]">XP earned</p>
                       <p className="mt-1 text-2xl font-semibold text-[var(--signal)]">+{earned}</p>
                     </div>
                     <div>
-                      <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-[var(--muted-2)]">Mistakes</p>
+                      <p className="label text-[var(--muted-2)]">Mistakes</p>
                       <p className="mt-1 text-2xl font-semibold text-[var(--bone)]">{mistakes}</p>
                     </div>
                     <div>
-                      <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-[var(--muted-2)]">Total XP</p>
+                      <p className="label text-[var(--muted-2)]">Total XP</p>
                       <p className="mt-1 text-2xl font-semibold text-[var(--bone)]">{state.xp.toLocaleString()}</p>
                     </div>
                   </div>
@@ -255,13 +256,13 @@ function LessonPlayer({ lesson, chapter }: { lesson: Lesson; chapter: Chapter })
                 </div>
                 <div className="hidden md:block">
                   <ChessBoard fen={fen} orientation={orientation} interactive={false} showCoords={false} />
-                  <p className="mt-2 text-center font-mono text-[8.5px] uppercase tracking-[0.1em] text-[var(--muted-2)]">
+                  <p className="mt-2 text-center label text-[var(--muted-2)]">
                     The final position
                   </p>
                 </div>
               </div>
             </div>
-            <p className="mt-5 max-w-md text-center font-mono text-[9px] uppercase leading-relaxed tracking-[0.1em] text-[var(--muted-2)]">
+            <p className="mt-5 max-w-md text-center label leading-relaxed tracking-[0.1em] text-[var(--muted-2)]">
               Progress saved locally · {Object.keys(state.completed).length} of {ALL_LESSONS.length} lessons complete
             </p>
           </div>
@@ -283,7 +284,7 @@ function LessonPlayer({ lesson, chapter }: { lesson: Lesson; chapter: Chapter })
             <X size={16} />
           </button>
           <div className="min-w-0">
-            <p className="truncate font-mono text-[8.5px] uppercase tracking-[0.14em] text-[var(--muted-2)]">
+            <p className="truncate label text-[var(--muted-2)]">
               {chapter.number} · {chapter.title}
             </p>
             <p className="truncate text-[13px] font-medium text-[var(--bone)]">{lesson.title}</p>
@@ -298,7 +299,7 @@ function LessonPlayer({ lesson, chapter }: { lesson: Lesson; chapter: Chapter })
             ))}
           </div>
           <div className="ml-auto flex items-center gap-2">
-            <span className="hidden font-mono text-[9px] uppercase tracking-[0.1em] text-[var(--muted-2)] sm:block">
+            <span className="hidden label text-[var(--muted-2)] sm:block">
               {stepIndex + 1} / {total}
             </span>
             <button type="button" className="icon-btn" onClick={() => setSound(!state.sound)} aria-label="Toggle sound">
@@ -314,11 +315,12 @@ function LessonPlayer({ lesson, chapter }: { lesson: Lesson; chapter: Chapter })
                 <span className="tag">
                   {step.kind === "choice" ? "Read the position" : orientation === "w" ? "You are White" : "You are Black"}
                 </span>
-                <span className="font-mono text-[8.5px] uppercase tracking-[0.12em] text-[var(--muted-2)]">
+                <span className="label text-[var(--muted-2)]">
                   {step.kicker}
                 </span>
               </div>
               <ChessBoard
+                key={boardKey}
                 fen={fen}
                 orientation={orientation}
                 interactive={!resolved && step.kind === "move"}
@@ -328,8 +330,8 @@ function LessonPlayer({ lesson, chapter }: { lesson: Lesson; chapter: Chapter })
                 highlightSquares={hint ? step.highlights : []}
                 className="shadow-2xl"
               />
-              <div className="mt-2 flex items-center justify-between font-mono text-[8.5px] uppercase tracking-[0.1em] text-[var(--muted-2)]">
-                <span>{step.kind === "move" ? "Tap a piece, then a square" : "The board is thinking with you"}</span>
+              <div className="mt-2 flex items-center justify-between label text-[var(--muted-2)]">
+                <span>{step.kind === "move" ? "Drag a piece, or tap it and then a square" : "The board is thinking with you"}</span>
                 <span>Mistakes {mistakes}</span>
               </div>
             </div>
@@ -338,7 +340,7 @@ function LessonPlayer({ lesson, chapter }: { lesson: Lesson; chapter: Chapter })
           <div className="lesson-copy-pane">
             <div className="flex-1 overflow-y-auto px-5 py-5 md:px-7 md:py-6">
               <p className="eyebrow">{step.kicker}</p>
-              <h1 className="display mt-2 text-[clamp(1.8rem,3.6vw,2.75rem)] text-[var(--bone)]">{step.prompt}</h1>
+              <h1 className="display mt-2 text-[clamp(1.6rem,3vw,2.25rem)] text-[var(--bone)]">{step.prompt}</h1>
               {step.body && (
                 <p className="mt-3 max-w-xl text-[14px] leading-[1.7] text-[var(--muted)]">{step.body}</p>
               )}
@@ -355,7 +357,7 @@ function LessonPlayer({ lesson, chapter }: { lesson: Lesson; chapter: Chapter })
                         type="button"
                         disabled={resolved}
                         onClick={() => handleChoice(choice.id)}
-                        className={`w-full rounded-xl border px-4 py-3 text-left transition-colors ${
+                        className={`w-full rounded-[var(--radius-tile)] border px-4 py-3 text-left transition-colors ${
                           chosen && best
                             ? "border-[var(--signal)]/70 bg-[var(--signal)]/[0.07]"
                             : chosen
@@ -393,8 +395,8 @@ function LessonPlayer({ lesson, chapter }: { lesson: Lesson; chapter: Chapter })
               )}
 
               {wrong && (
-                <div className="enter-up mt-4 rounded-xl border border-[var(--coral)]/30 bg-[var(--coral)]/[0.07] px-4 py-3">
-                  <p className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.12em] text-[var(--coral)]">
+                <div className="enter-up mt-4 rounded-[var(--radius-tile)] border border-[var(--coral)]/30 bg-[var(--coral)]/[0.07] px-4 py-3">
+                  <p className="flex items-center gap-2 label text-[var(--coral)]">
                     <CircleHelp size={11} /> Not this one
                   </p>
                   <p className="mt-1.5 text-[12.5px] leading-relaxed text-[var(--bone-dim)]">{wrong}</p>
@@ -402,8 +404,8 @@ function LessonPlayer({ lesson, chapter }: { lesson: Lesson; chapter: Chapter })
               )}
 
               {hint && !resolved && (
-                <div className="mt-4 rounded-xl border border-[var(--amber)]/25 bg-[var(--amber)]/[0.055] px-4 py-3">
-                  <p className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.12em] text-[var(--amber)]">
+                <div className="mt-4 rounded-[var(--radius-tile)] border border-[var(--amber)]/25 bg-[var(--amber)]/[0.055] px-4 py-3">
+                  <p className="flex items-center gap-2 label text-[var(--amber)]">
                     <Lightbulb size={11} /> A shove in the right direction
                   </p>
                   <p className="mt-1.5 text-[12.5px] leading-relaxed text-[var(--bone-dim)]">{step.hint}</p>
@@ -411,12 +413,12 @@ function LessonPlayer({ lesson, chapter }: { lesson: Lesson; chapter: Chapter })
               )}
 
               {resolved && (
-                <div className="enter-up mt-4 rounded-xl border border-[var(--signal)]/30 bg-[var(--signal)]/[0.06] px-4 py-4">
-                  <p className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.12em] text-[var(--signal)]">
-                    <Sparkles size={11} /> {step.kind === "choice" ? "Exactly" : "That's the move"}
+                <div className="enter-up mt-4 rounded-[var(--radius-tile)] border border-[var(--signal)]/30 bg-[var(--signal)]/[0.06] px-4 py-4">
+                  <p className="flex items-center gap-2 label text-[var(--signal)]">
+                    <Check size={11} strokeWidth={3} /> {step.kind === "choice" ? "Exactly" : "That's the move"}
                   </p>
                   <p className="mt-2 text-[13px] leading-[1.7] text-[var(--bone-dim)]">{step.why}</p>
-                  {step.success && <p className="serif-italic mt-2 text-[16px] text-[var(--bone)]">{step.success}</p>}
+                  {step.success && <p className="mt-2 text-[15px] font-medium text-[var(--bone)]">{step.success}</p>}
                 </div>
               )}
             </div>
@@ -443,7 +445,7 @@ function LessonPlayer({ lesson, chapter }: { lesson: Lesson; chapter: Chapter })
                       {stepIndex === total - 1 ? "Finish lesson" : "Continue"} <ArrowRight size={15} />
                     </button>
                   ) : (
-                    <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-[var(--muted-2)]">
+                    <span className="label text-[var(--muted-2)]">
                       {step.kind === "choice" ? "Pick the honest answer" : "Make the move on the board"}
                     </span>
                   )}

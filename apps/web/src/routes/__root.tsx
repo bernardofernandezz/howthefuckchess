@@ -11,11 +11,11 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
   component: RootComponent,
   head: () => ({
     meta: [
-      { title: "howthefuckchess — learn the board properly" },
+      { title: "howthefuckchess · learn chess properly" },
       {
         name: "description",
         content:
-          "A nocturnal chess atelier: real lessons, sharp puzzles, old games, and bots that do not let you win.",
+          "Learn chess with a guided path, daily puzzles, classic games, bots and a curated library of the best books and resources.",
       },
       { name: "theme-color", content: "#090a07" },
     ],

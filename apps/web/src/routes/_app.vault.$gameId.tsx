@@ -8,7 +8,6 @@ import {
   Pause,
   Play,
   RotateCcw,
-  Sparkles,
   Target,
   Trophy,
   X,
@@ -34,9 +33,9 @@ function VaultDetail() {
     return (
       <div className="mx-auto grid min-h-[60vh] w-full max-w-lg place-items-center px-4">
         <div className="surface-raised p-8 text-center">
-          <p className="eyebrow">404 · Empty shelf</p>
-          <h1 className="mt-2 text-2xl font-semibold text-[var(--bone)]">That game is not in the Vault.</h1>
-          <p className="mt-2 text-sm text-[var(--muted)]">A game only enters the Vault if it still has something to teach.</p>
+          <p className="eyebrow">Not found</p>
+          <h1 className="mt-2 text-2xl font-semibold text-[var(--bone)]">We could not find that game.</h1>
+          <p className="mt-2 text-sm text-[var(--muted)]">Pick one from the classic games list.</p>
           <Link to="/vault" className="btn btn-primary mt-5">Back to the Vault</Link>
         </div>
       </div>
@@ -143,23 +142,23 @@ function VaultPlayer({ game }: { game: VaultGame }) {
       <header className="mt-4 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--line)] pb-5">
         <div className="max-w-2xl">
           <p className="eyebrow">The Vault · replay room</p>
-          <h1 className="display mt-2 text-[clamp(2.2rem,5vw,3.9rem)] text-[var(--bone)]">{game.title}</h1>
+          <h1 className="display mt-2 text-[clamp(1.75rem,3vw,2.25rem)] text-[var(--bone)]">{game.title}</h1>
           <p className="mt-1.5 text-[13px] text-[var(--muted)]">{game.players}</p>
           <p className="mt-3 max-w-xl text-[13.5px] leading-[1.7] text-[var(--muted)]">{game.blurb}</p>
         </div>
         <div className="flex items-center gap-5">
           <div>
-            <p className="font-mono text-[8.5px] uppercase tracking-[0.12em] text-[var(--muted-2)]">Moves</p>
+            <p className="label text-[var(--muted-2)]">Moves</p>
             <p className="mt-1 text-xl font-semibold text-[var(--bone)]">{Math.ceil(moves.length / 2)}</p>
           </div>
           <div className="h-8 w-px bg-[var(--line)]" />
           <div>
-            <p className="font-mono text-[8.5px] uppercase tracking-[0.12em] text-[var(--muted-2)]">Moments</p>
+            <p className="label text-[var(--muted-2)]">Moments</p>
             <p className="mt-1 text-xl font-semibold text-[var(--bone)]">{game.moments.length}</p>
           </div>
           <div className="h-8 w-px bg-[var(--line)]" />
           <div>
-            <p className="font-mono text-[8.5px] uppercase tracking-[0.12em] text-[var(--muted-2)]">Ply</p>
+            <p className="label text-[var(--muted-2)]">Ply</p>
             <p className="mt-1 text-xl font-semibold tabular text-[var(--signal)]">{ply}</p>
           </div>
         </div>
@@ -173,7 +172,7 @@ function VaultPlayer({ game }: { game: VaultGame }) {
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--bone)]" />
                 {position.turn === "w" ? "White to move" : "Black to move"}
               </span>
-              <span className="font-mono text-[8.5px] uppercase tracking-[0.1em] text-[var(--muted-2)]">
+              <span className="label text-[var(--muted-2)]">
                 {ply === 0 ? "Starting position" : `${Math.ceil(ply / 2)}${ply % 2 === 0 ? "..." : "."} ${moves[ply - 1]?.san}`}
               </span>
             </div>
@@ -214,10 +213,10 @@ function VaultPlayer({ game }: { game: VaultGame }) {
           </div>
 
           {/* Scoresheet */}
-          <div className="mt-4 rounded-lg border border-[var(--line)] bg-black/15">
+          <div className="mt-4 rounded-[var(--radius-tile)] border border-[var(--line)] bg-black/15">
             <div className="flex items-center justify-between border-b border-[var(--line)] px-3 py-2">
               <p className="eyebrow">Scoresheet</p>
-              <span className="font-mono text-[8.5px] uppercase tracking-[0.08em] text-[var(--muted-2)]">
+              <span className="label text-[var(--muted-2)]">
                 Click a move to jump
               </span>
             </div>
@@ -257,11 +256,10 @@ function VaultPlayer({ game }: { game: VaultGame }) {
         <aside className="space-y-3">
           <div className="surface p-4">
             <div className="flex items-center justify-between">
-              <p className="eyebrow">The moments</p>
-              <Sparkles size={13} className="text-[var(--amber)]" />
+              <p className="eyebrow">Key moments</p>
             </div>
             <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--muted)]">
-              Four games are remembered for a reason. These are the positions that made the reason.
+              Select a moment to jump to it and read why it mattered.
             </p>
           </div>
 
@@ -291,7 +289,7 @@ function VaultPlayer({ game }: { game: VaultGame }) {
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between gap-2">
                       <span className="text-[13.5px] font-semibold text-[var(--bone)]">{moment.title}</span>
-                      <span className="shrink-0 font-mono text-[8px] uppercase tracking-[0.08em] text-[var(--muted-2)]">
+                      <span className="shrink-0 label text-[var(--muted-2)]">
                         ply {moment.ply}
                       </span>
                     </span>
@@ -301,7 +299,7 @@ function VaultPlayer({ game }: { game: VaultGame }) {
 
                 {moment.quiz && (
                   <div className="border-t border-[var(--line)] bg-black/10 px-4 py-3">
-                    <p className="font-mono text-[8.5px] uppercase tracking-[0.12em] text-[var(--amber)]">
+                    <p className="label text-[var(--amber)]">
                       Guess the move
                     </p>
                     <p className="mt-1.5 text-[12.5px] font-medium leading-relaxed text-[var(--bone-dim)]">
@@ -324,7 +322,7 @@ function VaultPlayer({ game }: { game: VaultGame }) {
                             type="button"
                             disabled={revealed}
                             onClick={() => answer(moment.title, option.correct, optionIndex, option.san, moment.ply)}
-                            className={`w-full rounded-lg border px-2.5 py-2 text-left transition-colors ${styles}`}
+                            className={`w-full rounded-[var(--radius-tile)] border px-2.5 py-2 text-left transition-colors ${styles}`}
                           >
                             <span className="flex items-center justify-between gap-2">
                               <span className="font-mono text-[11px] text-[var(--bone)]">{option.san}</span>
@@ -340,7 +338,7 @@ function VaultPlayer({ game }: { game: VaultGame }) {
                       })}
                     </div>
                     {revealed && !correct && (
-                      <p className="mt-2 flex items-center gap-1.5 font-mono text-[8.5px] uppercase tracking-[0.08em] text-[var(--muted-2)]">
+                      <p className="mt-2 flex items-center gap-1.5 label text-[var(--muted-2)]">
                         The board has the answer. Step through the line.
                       </p>
                     )}

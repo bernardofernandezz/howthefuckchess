@@ -1,3 +1,4 @@
+import type { DailyMinutes, RoutineKind } from "@/lib/content/library";
 import type { BotId } from "@/lib/engine";
 import {
   createContext,
@@ -18,6 +19,7 @@ export interface Profile {
   level: LearnerLevel;
   goal: LearnerGoal;
   startingChapter: string;
+  minutes: DailyMinutes;
   calibratedAt: string | null;
 }
 
@@ -30,7 +32,7 @@ export interface CompletedLesson {
 
 export interface Activity {
   id: string;
-  kind: "lesson" | "puzzle" | "game" | "vault" | "opening" | "streak";
+  kind: "lesson" | "puzzle" | "game" | "vault" | "opening" | "streak" | "reading";
   title: string;
   detail: string;
   at: string;
@@ -63,6 +65,10 @@ export interface ProgressState {
   achievements: string[];
   daily: { date: string | null; solved: boolean };
   activity: Activity[];
+  /** Library resources the learner saved, by id → ISO date saved. */
+  shelf: Record<string, string>;
+  /** Day the learner last read the daily excerpt. */
+  readingDay: string | null;
   sound: boolean;
 }
 
@@ -75,6 +81,7 @@ const DEFAULT_STATE: ProgressState = {
     level: "curious",
     goal: "understand",
     startingChapter: "zero",
+    minutes: 20,
     calibratedAt: null,
   },
   xp: 0,
@@ -93,6 +100,8 @@ const DEFAULT_STATE: ProgressState = {
   achievements: [],
   daily: { date: null, solved: false },
   activity: [],
+  shelf: {},
+  readingDay: null,
   sound: true,
 };
 
@@ -178,6 +187,7 @@ interface ProgressContextValue {
     level: LearnerLevel;
     goal: LearnerGoal;
     startingChapter: string;
+    minutes: DailyMinutes;
   }) => void;
   completeLesson: (payload: { lessonId: string; xp: number; mistakes: number }) => void;
   saveStepMemory: (lessonId: string, step: number) => void;
@@ -186,6 +196,8 @@ interface ProgressContextValue {
   openVaultGame: (payload: { gameId: string; title: string; moment?: string }) => void;
   learnOpeningLine: (payload: { openingId: string; lineId: string; title: string }) => void;
   solveDaily: (payload: { puzzleId: string; title: string }) => void;
+  toggleShelf: (resourceId: string) => void;
+  markReading: (title: string) => void;
   reset: () => void;
 }
 
@@ -218,6 +230,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
           level: payload.level,
           goal: payload.goal,
           startingChapter: payload.startingChapter,
+          minutes: payload.minutes,
           calibratedAt: new Date().toISOString(),
         },
       });
@@ -437,6 +450,21 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const toggleShelf = useCallback((resourceId: string) => {
+    setState((current) => {
+      const { [resourceId]: saved, ...rest } = current.shelf;
+      return { ...current, shelf: saved ? rest : { ...current.shelf, [resourceId]: new Date().toISOString() } };
+    });
+  }, []);
+
+  const markReading = useCallback((title: string) => {
+    setState((current) => {
+      if (current.readingDay === todayKey()) return current;
+      const next = withStreak({ ...current, xp: current.xp + 10, readingDay: todayKey() });
+      return { ...next, activity: addActivity(next, { kind: "reading", title: "Daily reading", detail: title, xp: 10 }) };
+    });
+  }, []);
+
   const reset = useCallback(() => {
     window.localStorage.removeItem(STORAGE_KEY);
     setState(DEFAULT_STATE);
@@ -454,6 +482,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       openVaultGame,
       learnOpeningLine,
       solveDaily,
+      toggleShelf,
+      markReading,
       reset,
     }),
     [
@@ -467,6 +497,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       openVaultGame,
       learnOpeningLine,
       solveDaily,
+      toggleShelf,
+      markReading,
       reset,
     ],
   );
@@ -478,4 +510,21 @@ export function useProgress(): ProgressContextValue {
   const context = useContext(ProgressContext);
   if (!context) throw new Error("useProgress must be used inside <ProgressProvider>");
   return context;
+}
+
+const ACTIVITY_FOR_ROUTINE: Record<RoutineKind, Activity["kind"]> = {
+  lesson: "lesson",
+  puzzle: "puzzle",
+  game: "game",
+  reading: "reading",
+  classic: "vault",
+};
+
+/** Whether the learner already did this part of their daily routine today. */
+export function didToday(state: ProgressState, kind: RoutineKind): boolean {
+  const today = todayKey();
+  if (kind === "reading" && state.readingDay === today) return true;
+  return state.activity.some(
+    (item) => item.kind === ACTIVITY_FOR_ROUTINE[kind] && todayKey(new Date(item.at)) === today,
+  );
 }

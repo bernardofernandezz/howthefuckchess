@@ -11,7 +11,6 @@ import {
   Play,
   RotateCcw,
   Skull,
-  Sparkles,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
@@ -19,7 +18,7 @@ import { ChessBoard } from "@/components/chess/board";
 import { PageHeader, StatBlock } from "@/components/page-kit";
 import { Chess } from "@/lib/chess";
 import { OPENINGS, openingById } from "@/lib/content/openings";
-import type { Opening } from "@/lib/content/types";
+
 import { playSound } from "@/lib/sound";
 import { useProgress } from "@/lib/progress";
 
@@ -117,14 +116,9 @@ function Openings() {
   return (
     <div className="mx-auto w-full max-w-[1240px] px-4 py-7 md:px-7 md:py-9">
       <PageHeader
-        eyebrow="The opening lab · eight families"
-        title={
-          <>
-            Learn the ten moves
-            <br className="hidden sm:block" /> that decide the <span className="serif-italic font-normal text-[var(--amber)]">next forty.</span>
-          </>
-        }
-        lede="Openings are not memorization. They are agreements about where the fight will happen. Pick a family, walk the line, read why each move exists."
+        title="Openings"
+        lede="Learn the main line of each opening and the reason behind every move, then step through it on the board."
+        meta="8 openings"
         aside={
           <div className="surface flex items-center gap-5 px-5 py-4">
             <StatBlock
@@ -153,9 +147,9 @@ function Openings() {
                   key={item.id}
                   type="button"
                   onClick={() => chooseOpening(item.id)}
-                  className={`group w-[210px] shrink-0 rounded-xl border px-3.5 py-3 text-left transition-colors lg:w-full ${
+                  className={`group w-[210px] shrink-0 rounded-[var(--radius-tile)] border px-3.5 py-3 text-left transition-colors lg:w-full ${
                     active
-                      ? "border-[var(--amber)]/40 bg-[var(--amber)]/[0.055]"
+                      ? "border-[var(--signal)]/40 bg-[var(--signal)]/[0.055]"
                       : "border-[var(--line)] bg-white/[0.018] hover:border-[var(--line-strong)] hover:bg-white/[0.03]"
                   }`}
                 >
@@ -163,18 +157,18 @@ function Openings() {
                     <span
                       className={`h-1.5 w-1.5 rounded-full ${item.color === "white" ? "bg-[var(--bone)]" : "bg-[var(--ink-3)] ring-1 ring-[var(--line-strong)]"}`}
                     />
-                    <span className="font-mono text-[8.5px] uppercase tracking-[0.1em] text-[var(--muted-2)]">
+                    <span className="label text-[var(--muted-2)]">
                       {item.eco}
                     </span>
                   </div>
-                  <p className={`mt-2 text-[14px] font-semibold leading-tight tracking-[-0.02em] ${active ? "text-[var(--amber)]" : "text-[var(--bone)]"}`}>
+                  <p className={`mt-2 text-[14px] font-semibold leading-tight tracking-[-0.02em] ${active ? "text-[var(--signal)]" : "text-[var(--bone)]"}`}>
                     {item.name}
                   </p>
                   <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-[var(--muted-2)]">{item.tagline}</p>
                   <div className="mt-2.5 flex items-center gap-2">
                     <span className="h-1 flex-1 overflow-hidden rounded-full bg-white/[0.07]">
                       <span
-                        className="block h-full rounded-full bg-[var(--amber)]/70"
+                        className="block h-full rounded-full bg-[var(--signal)]/70"
                         style={{ width: `${(done / total) * 100}%` }}
                       />
                     </span>
@@ -188,11 +182,7 @@ function Openings() {
 
         {/* Detail */}
         <section className="min-w-0">
-          <div className="surface-raised corner-ticks relative overflow-hidden p-4 md:p-6">
-            <div
-              className="pointer-events-none absolute -right-24 -top-28 h-64 w-64 rounded-full blur-[90px]"
-              style={{ background: `${opening.id === "sicilian" ? "#ff7050" : "#efc765"}12` }}
-            />
+          <div className="surface-raised relative overflow-hidden p-4 md:p-6">
             <div className="relative flex flex-wrap items-start justify-between gap-4">
               <div className="max-w-2xl">
                 <div className="flex flex-wrap items-center gap-2">
@@ -206,8 +196,8 @@ function Openings() {
                     </span>
                   )}
                 </div>
-                <h2 className="display mt-3 text-[clamp(2rem,4.4vw,3.4rem)] text-[var(--bone)]">{opening.name}</h2>
-                <p className="serif-italic mt-1 text-[19px] text-[var(--amber)]">{opening.tagline}</p>
+                <h2 className="display mt-3 text-[clamp(1.6rem,3vw,2.1rem)] text-[var(--bone)]">{opening.name}</h2>
+                <p className="mt-1 text-[15px] text-[var(--bone-dim)]">{opening.tagline}</p>
                 <p className="mt-3 max-w-xl text-[13.5px] leading-[1.7] text-[var(--muted)]">{opening.description}</p>
               </div>
             </div>
@@ -222,9 +212,9 @@ function Openings() {
                     key={line.id}
                     type="button"
                     onClick={() => chooseLine(line.id)}
-                    className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.07em] transition-colors ${
+                    className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 label transition-colors ${
                       active
-                        ? "border-[var(--amber)]/50 bg-[var(--amber)]/[0.09] text-[var(--amber)]"
+                        ? "border-[var(--signal)]/50 bg-[var(--signal)]/[0.09] text-[var(--signal)]"
                         : "border-[var(--line)] text-[var(--muted)] hover:border-[var(--line-strong)] hover:text-[var(--bone)]"
                     }`}
                   >
@@ -247,7 +237,7 @@ function Openings() {
                     className="shadow-2xl"
                   />
                   <div className="mt-2.5 flex items-center justify-between">
-                    <span className="font-mono text-[8.5px] uppercase tracking-[0.12em] text-[var(--muted-2)]">
+                    <span className="label text-[var(--muted-2)]">
                       {ply === 0 ? "Starting position" : `After ${Math.ceil(ply / 2)}.${ply % 2 === 0 ? ".." : ""} ${moves[ply - 1]?.san}`}
                     </span>
                     <div className="flex items-center gap-1">
@@ -269,7 +259,7 @@ function Openings() {
                 <div className="mt-1 flex items-center gap-2">
                   <span className="h-1 flex-1 overflow-hidden rounded-full bg-white/[0.06]">
                     <span
-                      className="block h-full rounded-full bg-[var(--amber)] transition-[width] duration-300"
+                      className="block h-full rounded-full bg-[var(--signal)] transition-[width] duration-300"
                       style={{ width: `${(ply / Math.max(1, moves.length)) * 100}%` }}
                     />
                   </span>
@@ -283,13 +273,13 @@ function Openings() {
                   <p className="eyebrow">{activeLine.name}</p>
                   {learnedThis && (
                     <span className="tag tag-signal">
-                      <Sparkles size={9} /> Learned
+                      <Check size={9} strokeWidth={3} /> Learned
                     </span>
                   )}
                 </div>
                 <p className="mt-1.5 text-[12.5px] leading-relaxed text-[var(--muted)]">{activeLine.description}</p>
 
-                <div className="mt-3 max-h-[240px] overflow-y-auto rounded-lg border border-[var(--line)] bg-black/15 p-2">
+                <div className="mt-3 max-h-[240px] overflow-y-auto rounded-[var(--radius-tile)] border border-[var(--line)] bg-black/15 p-2">
                   {Array.from({ length: Math.ceil(moves.length / 2) }, (_, pairIndex) => {
                     const whiteIndex = pairIndex * 2;
                     const blackIndex = whiteIndex + 1;
@@ -301,7 +291,7 @@ function Openings() {
                           onClick={() => jump(whiteIndex + 1)}
                           className={`min-w-[58px] rounded px-1.5 py-0.5 text-left transition-colors ${
                             ply === whiteIndex + 1
-                              ? "bg-[var(--amber)]/20 text-[var(--amber)]"
+                              ? "bg-[var(--signal)]/20 text-[var(--signal)]"
                               : "text-[var(--bone-dim)] hover:bg-white/[0.05]"
                           }`}
                         >
@@ -313,7 +303,7 @@ function Openings() {
                             onClick={() => jump(blackIndex + 1)}
                             className={`min-w-[58px] rounded px-1.5 py-0.5 text-left transition-colors ${
                               ply === blackIndex + 1
-                                ? "bg-[var(--amber)]/20 text-[var(--amber)]"
+                                ? "bg-[var(--signal)]/20 text-[var(--signal)]"
                                 : "text-[var(--muted)] hover:bg-white/[0.05]"
                             }`}
                           >
@@ -325,9 +315,9 @@ function Openings() {
                   })}
                 </div>
 
-                <div className="mt-3 rounded-xl border border-[var(--line)] bg-white/[0.02] px-3.5 py-3">
-                  <p className="flex items-center gap-1.5 font-mono text-[8.5px] uppercase tracking-[0.12em] text-[var(--muted-2)]">
-                    <Lightbulb size={10} className="text-[var(--amber)]" /> Why this move
+                <div className="mt-3 rounded-[var(--radius-tile)] border border-[var(--line)] bg-white/[0.02] px-3.5 py-3">
+                  <p className="flex items-center gap-1.5 label text-[var(--muted-2)]">
+                    <Lightbulb size={10} className="text-[var(--muted)]" /> Why this move
                   </p>
                   <p className="mt-1.5 min-h-[54px] text-[12.5px] leading-relaxed text-[var(--bone-dim)]">
                     {currentNote ?? opening.idea}
@@ -335,7 +325,7 @@ function Openings() {
                 </div>
 
                 <div className="mt-3 flex items-center justify-between">
-                  <span className="font-mono text-[8.5px] uppercase tracking-[0.1em] text-[var(--muted-2)]">
+                  <span className="label text-[var(--muted-2)]">
                     {ply >= moves.length ? "Line complete" : "Step to the end to bank the line"}
                   </span>
                   <button
@@ -357,10 +347,10 @@ function Openings() {
           <div className="mt-3 grid gap-3 md:grid-cols-2">
             <section className="surface p-4">
               <div className="flex items-center gap-2">
-                <BookOpen size={13} className="text-[var(--sage)]" />
-                <p className="eyebrow">The idea, in one breath</p>
+                <BookOpen size={13} className="text-[var(--muted)]" />
+                <p className="eyebrow">The idea</p>
               </div>
-              <p className="serif-italic mt-2.5 text-[19px] leading-snug text-[var(--bone)]">{opening.idea}</p>
+              <p className="mt-2.5 text-[16px] font-medium leading-snug text-[var(--bone)]">{opening.idea}</p>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {opening.alternatives.map((alternative) => (
                   <span key={alternative} className="tag">
@@ -372,7 +362,7 @@ function Openings() {
 
             <section className="surface p-4">
               <div className="flex items-center gap-2">
-                <Skull size={13} className="text-[var(--coral)]" />
+                <Skull size={13} className="text-[var(--muted)]" />
                 <p className="eyebrow">Traps & warnings</p>
               </div>
               <div className="mt-2.5 space-y-3">
