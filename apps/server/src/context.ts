@@ -1,19 +1,12 @@
 import type { Context as ApiContext } from "@howthefuckchess/api/context";
-import type { Context as HonoContext } from "hono";
 
-import { db } from "./services";
-import { auth } from "./services";
+import { auth, canSendEmail, db } from "./services";
 
-export type CreateContextOptions = {
-  context: HonoContext;
-};
-
-export async function createContext({ context }: CreateContextOptions): Promise<ApiContext> {
-  const session = await auth.api.getSession({
-    headers: context.req.raw.headers,
-  });
+export async function createContext(headers: Headers): Promise<ApiContext> {
+  const session = await auth.api.getSession({ headers });
   return {
     db,
+    canSendEmail,
     session,
   };
 }
