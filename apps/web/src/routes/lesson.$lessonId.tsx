@@ -19,7 +19,7 @@ import { Chess, normalizeSan, type Move } from "@/lib/chess";
 import { ALL_LESSONS, lessonById } from "@/lib/content/lessons";
 import type { Chapter, Lesson, LessonStep } from "@/lib/content/types";
 import { playSound } from "@/lib/sound";
-import { useProgress } from "@/lib/progress";
+import { useProgress, type ProgressMode, type ProgressSyncState } from "@/lib/progress";
 
 export const Route = createFileRoute("/lesson/$lessonId")({
   component: LessonRoute,
@@ -43,8 +43,16 @@ function LessonRoute() {
   return <LessonPlayer key={found.lesson.id} lesson={found.lesson} chapter={found.chapter} />;
 }
 
+/** Where the finished lesson is stored. An account only counts as saved once the server has it. */
+function savedLabel(mode: ProgressMode, sync: ProgressSyncState | null): string {
+  if (mode !== "account") return "Saved in this browser";
+  if (sync?.failure) return "Not saved to your account yet";
+  if (sync?.unsynced) return "Saving to your account…";
+  return "Saved to your account";
+}
+
 function LessonPlayer({ lesson, chapter }: { lesson: Lesson; chapter: Chapter }) {
-  const { state, completeLesson, saveStepMemory, setSound } = useProgress();
+  const { state, mode, sync, completeLesson, saveStepMemory, setSound } = useProgress();
   const navigate = useNavigate();
   const initialStep = state.completed[lesson.id]
     ? 0
@@ -69,6 +77,8 @@ function LessonPlayer({ lesson, chapter }: { lesson: Lesson; chapter: Chapter })
   const step: LessonStep = lesson.steps[stepIndex];
   const total = lesson.steps.length;
   const orientation = step.orientation ?? "w";
+  // Arrows and highlights describe the starting position, so they expire once a sequence moves on.
+  const showBoardHint = hint && sequenceIndex === 0;
 
   useEffect(() => {
     if (timer.current) window.clearTimeout(timer.current);
@@ -189,8 +199,14 @@ function LessonPlayer({ lesson, chapter }: { lesson: Lesson; chapter: Chapter })
     setFinished(false);
     setStepIndex(0);
     setMistakes(0);
-    setResolved(false);
+    // A single-step lesson stays on step 0, so the step effect won't reset these.
     setFen(lesson.steps[0].fen);
+    setLastMove(null);
+    setSequenceIndex(0);
+    setSelectedChoice(null);
+    setResolved(false);
+    setWrong(null);
+    setHint(false);
   };
 
   const earned = state.completed[lesson.id]?.xp ?? lesson.xp;
@@ -263,7 +279,7 @@ function LessonPlayer({ lesson, chapter }: { lesson: Lesson; chapter: Chapter })
               </div>
             </div>
             <p className="mt-5 max-w-md text-center label leading-relaxed tracking-[0.1em] text-[var(--muted-2)]">
-              Progress saved locally · {Object.keys(state.completed).length} of {ALL_LESSONS.length} lessons complete
+              {savedLabel(mode, sync)} · {Object.keys(state.completed).length} of {ALL_LESSONS.length} lessons complete
             </p>
           </div>
         </div>
@@ -326,8 +342,8 @@ function LessonPlayer({ lesson, chapter }: { lesson: Lesson; chapter: Chapter })
                 interactive={!resolved && step.kind === "move"}
                 onMove={handleMove}
                 lastMove={lastMove}
-                arrows={hint ? step.arrows : []}
-                highlightSquares={hint ? step.highlights : []}
+                arrows={showBoardHint ? step.arrows : []}
+                highlightSquares={showBoardHint ? step.highlights : []}
                 className="shadow-2xl"
               />
               <div className="mt-2 flex items-center justify-between label text-[var(--muted-2)]">
