@@ -1,17 +1,17 @@
 import type { RouterClient } from "@orpc/server";
 
-import { protectedProcedure, publicProcedure } from "../index";
+import { publicProcedure } from "../index";
+import { accountRouter } from "./account";
+import { progressRouter } from "./progress";
 
 export const appRouter = {
   healthCheck: publicProcedure.handler(() => {
     return "OK";
   }),
-  privateData: protectedProcedure.handler(({ context }) => {
-    return {
-      message: "This is private",
-      user: context.session?.user,
-    };
-  }),
+  /** What this instance offers, for the app to leave out what it doesn't. */
+  features: publicProcedure.handler(({ context }) => ({ email: context.canSendEmail })),
+  progress: progressRouter,
+  account: accountRouter,
 };
 export type AppRouter = typeof appRouter;
 export type AppRouterClient = RouterClient<typeof appRouter>;
