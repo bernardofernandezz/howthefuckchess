@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "c0e8843a-653d-4b77-8c25-388e83587dad",
+  "prevIds": [
+    "a0c0a5ca-2341-4298-8c5f-3a9cfb26d806"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "user_progress",
+        "recent_saves"
+      ],
+      "writes": [
+        "s|col|public.user_progress.recent_saves",
+        "n|col|public.user_progress.recent_saves",
+        "e|col|public.user_progress.recent_saves"
+      ],
+      "reads": [
+        "n|tbl|public.user_progress",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_progress",
+        "name": "recent_saves",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

@@ -1,53 +1,182 @@
-name: howthefuckchess
+# Production stack. Configure deploy/.env (see deploy/.env.example), then:
+#   docker compose --env-file deploy/.env up -d --build
+#
+# Request path: client → caddy (TLS, :80/:443) → web (nginx: SPA + /api, /rpc
+# reverse proxy) → server (Hono API) → postgres. Only caddy publishes ports.
+name: howthefuckchess-prod
+
+x-hardening: &hardening
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  # Bounded by size. To also delete logs by age, add deploy/journald.yml (README, "Log retention").
+  logging:
+    driver: local
+    options:
+      max-size: 10m
+      max-file: "5"
+
+x-server-build: &server-build
+  context: .
+  dockerfile: apps/server/Dockerfile
 
 services:
+  caddy:
+    <<: *hardening
+    image: caddy:2.10-alpine
+    cap_add:
+      - NET_BIND_SERVICE
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in deploy/.env}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in deploy/.env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    read_only: true
+    tmpfs:
+      - /tmp
+    networks:
+      edge:
+        # Fixed address: the only hop nginx trusts for X-Forwarded-For.
+        ipv4_address: ${EDGE_PROXY_IP:-172.29.240.10}
+    depends_on:
+      web:
+        condition: service_healthy
+
   web:
+    <<: *hardening
     build:
       context: .
       dockerfile: apps/web/Dockerfile
-      secrets:
-        - web_env
-        - server_env
       args:
-        VITE_SERVER_URL: http://localhost:3000
-    init: true
-    ports:
-      - "3001:80"
-    env_file:
-      - path: apps/web/.env
-        required: false
-    healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:80/"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
-    restart: unless-stopped
+        # Empty: the SPA calls the API on its own origin (proxied by nginx).
+        VITE_SERVER_URL: ""
+    image: howthefuckchess-web:latest
+    environment:
+      API_UPSTREAM: server:3000
+      # Only Caddy's address; never the whole subnet (its gateway is the host).
+      TRUSTED_PROXY_CIDR: ${EDGE_PROXY_IP:-172.29.240.10}/32
+    # nginx's master process starts as root to bind :80, then drops to the nginx user.
+    cap_add:
+      - CHOWN
+      - NET_BIND_SERVICE
+      - SETGID
+      - SETUID
+    read_only: true
+    tmpfs:
+      - /etc/nginx/conf.d
+      - /var/cache/nginx
+      - /var/run
+      - /tmp
+    networks:
+      - edge
+      - app
+    depends_on:
+      server:
+        condition: service_healthy
+
+  server:
+    <<: *hardening
+    build: *server-build
+    image: howthefuckchess-server:latest
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "3000"
+      # Least-privileged role created by `migrate`: rows only, no DDL, not superuser.
+      DATABASE_URL: postgres://${APP_DB_USER:?set APP_DB_USER in deploy/.env}:${APP_DB_PASSWORD:?set APP_DB_PASSWORD in deploy/.env}@postgres:5432/${POSTGRES_DB:?set POSTGRES_DB in deploy/.env}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET in deploy/.env}
+      BETTER_AUTH_URL: https://${DOMAIN:?set DOMAIN in deploy/.env}
+      CORS_ORIGIN: https://${DOMAIN:?set DOMAIN in deploy/.env}
+      # Address confirmation and password reset e-mails; without them both are turned off.
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+    read_only: true
+    tmpfs:
+      - /tmp
+    networks:
+      - app
+      - db
+      - egress
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+
+  # One-shot: applies pending SQL migrations as the database owner and
+  # creates/updates the server's own role, then exits. The server waits for it.
+  migrate:
+    <<: *hardening
+    restart: "no"
+    build: *server-build
+    image: howthefuckchess-server:latest
+    command: ["node", "dist/migrate.mjs"]
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:?set POSTGRES_USER in deploy/.env}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}@postgres:5432/${POSTGRES_DB:?set POSTGRES_DB in deploy/.env}
+      APP_DB_USER: ${APP_DB_USER:?set APP_DB_USER in deploy/.env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in deploy/.env}
+    read_only: true
+    networks:
+      - db
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   postgres:
+    <<: *hardening
     image: postgres:18
-    container_name: howthefuckchess-postgres
     environment:
-      POSTGRES_DB: howthefuckchess
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
-    ports:
-      - "5432:5432"
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in deploy/.env}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in deploy/.env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}
+    # The entrypoint prepares the data directory, then drops to the postgres user.
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    shm_size: 128mb
     volumes:
-      - howthefuckchess_postgres_data:/var/lib/postgresql
+      - postgres_data:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD-SHELL", 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
       interval: 10s
       timeout: 5s
       retries: 5
-    restart: unless-stopped
+      start_period: 20s
+    networks:
+      - db
+
+networks:
+  # caddy <-> web. Not internal: caddy needs outbound access for ACME.
+  # IPv6 matters: without it Docker relays IPv6 clients through its userland
+  # proxy, and every one of them would share the gateway's address (and its
+  # rate limits). Needs Docker 27+ (ip6tables on by default).
+  edge:
+    enable_ipv6: true
+    ipam:
+      config:
+        - subnet: ${EDGE_SUBNET:-172.29.240.0/24}
+        - subnet: ${EDGE_SUBNET_V6:-fd1d:7468:6663:240::/64}
+  # web <-> server
+  app:
+    internal: true
+  # server/migrate <-> postgres
+  db:
+    internal: true
+  # server -> internet, only to reach the e-mail provider. No port is published.
+  egress:
 
 volumes:
-  howthefuckchess_postgres_data:
-
-# BuildKit makes these available only while install/build commands run.
-secrets:
-  web_env:
-    file: apps/web/.env
-  server_env:
-    file: apps/server/.env
+  postgres_data:
+  caddy_data:
+  caddy_config:

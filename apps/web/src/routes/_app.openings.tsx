@@ -31,6 +31,8 @@ function Openings() {
   const [openingId, setOpeningId] = useState("italian");
   const [lineId, setLineId] = useState("main");
   const [ply, setPly] = useState(0);
+  // How far the line was followed move by move. Skipping ahead does not count.
+  const [studied, setStudied] = useState(0);
   const [playing, setPlaying] = useState(false);
 
   const opening = openingById(openingId) ?? OPENINGS[0];
@@ -59,6 +61,7 @@ function Openings() {
     setOpeningId(id);
     setLineId("main");
     setPly(0);
+    setStudied(0);
     setPlaying(false);
     playSound("select", state.sound);
   };
@@ -66,20 +69,24 @@ function Openings() {
   const chooseLine = (id: string) => {
     setLineId(id);
     setPly(0);
+    setStudied(0);
     setPlaying(false);
     playSound("select", state.sound);
-  };
-
-  const step = (direction: 1 | -1) => {
-    setPlaying(false);
-    setPly((current) => Math.max(0, Math.min(moves.length, current + direction)));
-    playSound("move", state.sound);
   };
 
   const jump = (target: number) => {
     setPlaying(false);
     setPly(target);
+    if (target === studied + 1) setStudied(target);
     playSound("move", state.sound);
+  };
+
+  const step = (direction: 1 | -1) => jump(Math.max(0, Math.min(moves.length, ply + direction)));
+
+  const playRest = () => {
+    setPly(studied);
+    setPlaying(true);
+    playSound("select", state.sound);
   };
 
   const togglePlay = () => {
@@ -94,31 +101,36 @@ function Openings() {
       setPlaying(false);
       return;
     }
-    const timer = window.setTimeout(() => setPly((current) => current + 1), 760);
+    const timer = window.setTimeout(() => {
+      const next = ply + 1;
+      setPly(next);
+      setStudied((current) => (next === current + 1 ? next : current));
+    }, 760);
     return () => window.clearTimeout(timer);
   }, [playing, ply, moves.length]);
 
   useEffect(() => {
-    if (ply < moves.length || moves.length === 0) return;
+    if (studied < moves.length || moves.length === 0) return;
     learnOpeningLine({
       openingId: opening.id,
       lineId: activeLine.id,
       title: `${opening.name} · ${activeLine.name}`,
     });
-  }, [ply, moves.length, opening.id, opening.name, activeLine.id, activeLine.name, learnOpeningLine]);
+  }, [studied, moves.length, opening.id, opening.name, activeLine.id, activeLine.name, learnOpeningLine]);
 
   const studiedCount = lineOptions.filter((line) =>
     Boolean(state.openingLines[`${opening.id}:${line.id}`]),
   ).length;
   const currentNote = ply > 0 ? moves[ply - 1]?.note : null;
   const learnedThis = Boolean(state.openingLines[`${opening.id}:${activeLine.id}`]);
+  const complete = learnedThis || studied >= moves.length;
 
   return (
     <div className="mx-auto w-full max-w-[1240px] px-4 py-7 md:px-7 md:py-9">
       <PageHeader
         title="Openings"
         lede="Learn the main line of each opening and the reason behind every move, then step through it on the board."
-        meta="8 openings"
+        meta={`${OPENINGS.length} openings`}
         aside={
           <div className="surface flex items-center gap-5 px-5 py-4">
             <StatBlock
@@ -232,6 +244,7 @@ function Openings() {
                   <ChessBoard
                     fen={playback.fen}
                     lastMove={playback.last}
+                    orientation={opening.color === "black" ? "b" : "w"}
                     interactive={false}
                     showCoords={false}
                     className="shadow-2xl"
@@ -324,20 +337,24 @@ function Openings() {
                   </p>
                 </div>
 
-                <div className="mt-3 flex items-center justify-between">
+                <div className="mt-3 flex items-center justify-between gap-3">
                   <span className="label text-[var(--muted-2)]">
-                    {ply >= moves.length ? "Line complete" : "Step to the end to bank the line"}
+                    {complete ? "Line complete" : "Step through every move to bank the line"}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      jump(moves.length);
-                      playSound("success", state.sound);
-                    }}
-                    className="btn btn-outline btn-sm"
-                  >
-                    Finish line <ArrowRight size={12} />
-                  </button>
+                  {complete ? (
+                    <button
+                      type="button"
+                      onClick={() => jump(moves.length)}
+                      disabled={ply >= moves.length}
+                      className="btn btn-outline btn-sm"
+                    >
+                      Skip to the end <ArrowRight size={12} />
+                    </button>
+                  ) : (
+                    <button type="button" onClick={playRest} disabled={playing} className="btn btn-outline btn-sm">
+                      Play the rest <ArrowRight size={12} />
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

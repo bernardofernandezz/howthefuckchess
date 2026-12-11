@@ -1,0 +1,20 @@
+# TLS edge. Obtains and renews certificates for $DOMAIN automatically
+# (ports 80 and 443 must reach this container) and forwards everything to the
+# web container, which serves the SPA and proxies the API.
+{
+	email {$ACME_EMAIL}
+	admin off
+}
+
+{$DOMAIN} {
+	# Caddy sets X-Forwarded-For to the connecting client's address and drops
+	# any client-sent value (no trusted_proxies configured), so nginx can
+	# trust exactly this hop. See README "IP trust chain".
+	# tcp4: always reach nginx from EDGE_PROXY_IP, the one address it trusts,
+	# although the edge network also has IPv6 (for the clients' sake).
+	reverse_proxy tcp4/web:80
+
+	header {
+		-Server
+	}
+}

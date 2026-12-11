@@ -19,9 +19,10 @@ import {
 } from "lucide-react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { toast } from "sonner";
 
+import { SyncStatus } from "@/components/account/sync-status";
 import { PieceGlyph } from "@/components/chess/piece-glyph";
+import { LegalLinks } from "@/components/legal";
 import { Meter } from "@/components/page-kit";
 import { authClient } from "@/lib/auth-client";
 import { ALL_LESSONS } from "@/lib/content/lessons";
@@ -288,19 +289,24 @@ function StandingCard() {
 /** Who is signed in, with the one action that makes sense for them. */
 function AccountLine() {
   const { data: session } = authClient.useSession();
-  const { setAccess } = useProgress();
-  const signOut = async () => {
-    const failed = { error: { message: "Can't reach the server. Try again when you're online." } };
-    const { error } = await authClient.signOut().catch(() => failed);
-    if (error) toast.error("Couldn't sign out", { description: error.message });
-    else setAccess(null);
+  const { mode, signOut } = useProgress();
+  const [busy, setBusy] = useState(false);
+  const signedIn = mode === "account" && session;
+  // Saves pending progress first, then forgets the account on this device.
+  const onSignOut = async () => {
+    setBusy(true);
+    try {
+      await signOut();
+    } finally {
+      setBusy(false);
+    }
   };
   return (
     <div className="flex items-center justify-between gap-2 px-1 pt-2">
-      <span className="label min-w-0 truncate">{session ? session.user.email : "Playing as guest"}</span>
-      {session ? (
-        <button type="button" className="btn btn-ghost btn-sm shrink-0" onClick={() => void signOut()}>
-          Sign out
+      <span className="label min-w-0 truncate">{signedIn ? session.user.email : "Guest mode"}</span>
+      {signedIn ? (
+        <button type="button" className="btn btn-ghost btn-sm shrink-0" onClick={() => void onSignOut()} disabled={busy}>
+          {busy ? "Signing out…" : "Sign out"}
         </button>
       ) : (
         <Link to="/welcome" className="btn btn-ghost btn-sm shrink-0">
@@ -345,6 +351,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
             <StandingCard />
             <AccountLine />
+            <LegalLinks className="mt-2 px-1" />
           </div>
         </aside>
 
@@ -355,6 +362,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
 
             <div className="ml-auto flex items-center gap-2">
+              <SyncStatus />
               <button
                 type="button"
                 onClick={() => setPaletteOpen(true)}
@@ -412,6 +420,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </span>
                 <SoundToggle />
               </div>
+              <LegalLinks className="px-1 pt-1" />
             </div>
           </div>
         </div>

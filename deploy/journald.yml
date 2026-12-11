@@ -1,0 +1,17 @@
+# Optional override: container logs go to the host's systemd journal, which can
+# delete them by age (see "Log retention" in README.md).
+x-journald: &journald
+  logging: !override
+    driver: journald
+
+services:
+  caddy:
+    <<: *journald
+  web:
+    <<: *journald
+  server:
+    <<: *journald
+  migrate:
+    <<: *journald
+  postgres:
+    <<: *journald

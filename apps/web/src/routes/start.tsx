@@ -19,6 +19,7 @@ import { chapterById } from "@/lib/content/lessons";
 import { planFor, type DailyMinutes } from "@/lib/content/library";
 import { authClient } from "@/lib/auth-client";
 import { useProgress, type LearnerGoal, type LearnerLevel } from "@/lib/progress";
+import { PROFILE_NAME_MAX } from "@/lib/progress-data";
 import type { PieceType } from "@/lib/chess";
 import { cn } from "@howthefuckchess/ui/lib/utils";
 
@@ -123,10 +124,11 @@ function Onboarding() {
                   <Question title="What should we call you?" hint="This is how we'll greet you.">
                     <input
                       value={name}
-                      onChange={(event) => setName(event.target.value)}
+                      onChange={(event) => setName(event.target.value.replace(/\p{Cc}/gu, ""))}
                       onKeyDown={(event) => event.key === "Enter" && next()}
                       autoFocus
                       autoComplete="given-name"
+                      maxLength={PROFILE_NAME_MAX}
                       placeholder="Your name"
                       aria-label="Your name"
                       className="field !h-14 !text-lg"
@@ -243,7 +245,7 @@ function Welcome({ onStart }: { onStart: () => void }) {
     <div>
       <h1 className="display text-[clamp(2.3rem,5vw,3.5rem)] text-[var(--bone)]">Learn chess properly.</h1>
       <p className="mt-4 max-w-md text-[16px] leading-relaxed text-[var(--muted)]">
-        Answer four questions and we will build your plan: where to start, what to practise each day, and what to read
+        Answer four questions and we will build your plan: where to start, what to practice each day, and what to read
         next.
       </p>
       <dl className="mt-8 max-w-lg divide-y divide-[var(--line)] border-y border-[var(--line)]">

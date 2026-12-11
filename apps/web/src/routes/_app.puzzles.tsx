@@ -13,9 +13,9 @@ import { useMemo, useRef, useState } from "react";
 
 import { ChessBoard } from "@/components/chess/board";
 import { Meter, PageHeader, StatBlock } from "@/components/page-kit";
-import { Chess, parseSquare, type Move } from "@/lib/chess";
+import { Chess, parseSquare, squareName, type Move } from "@/lib/chess";
 import type { Puzzle } from "@/lib/content/types";
-import { PUZZLES, dailyPuzzle } from "@/lib/content/puzzles";
+import { PUZZLES, answerPuzzle, dailyPuzzle, openLines } from "@/lib/content/puzzles";
 import { playSound } from "@/lib/sound";
 import { todayKey, useProgress } from "@/lib/progress";
 
@@ -29,7 +29,8 @@ function Puzzles() {
   const [selectedId, setSelectedId] = useState(daily.id);
   const [filter, setFilter] = useState("All");
   const selected = PUZZLES.find((puzzle) => puzzle.id === selectedId) ?? PUZZLES[0];
-  const solved = Object.keys(state.puzzles).length;
+  // Saved progress can name puzzles that have since been replaced; count only the current ones.
+  const solved = PUZZLES.filter((puzzle) => state.puzzles[puzzle.id]).length;
   const themes = ["All", ...Array.from(new Set(PUZZLES.map((puzzle) => puzzle.theme)))];
   const filtered = filter === "All" ? PUZZLES : PUZZLES.filter((puzzle) => puzzle.theme === filter);
   const dailyDone = state.daily.date === todayKey() && state.daily.solved;
@@ -129,7 +130,7 @@ function Puzzles() {
               <Trophy size={14} className="text-[var(--muted)]" />
             </div>
             <p className="mt-2 text-[13px] leading-relaxed text-[var(--muted)]">
-              Your rating changes with every attempt. Missing an easier puzzle costs more than missing a hard one.
+              Your rating goes up the first time you solve a puzzle and drops with each miss. Missing an easier puzzle costs more than missing a hard one.
             </p>
             <Meter
               value={Math.max(0, Math.min(1, (state.puzzleRating - 400) / 1200))}
@@ -151,7 +152,7 @@ function Puzzles() {
 function PuzzleSolver({ puzzle, onNext }: { puzzle: Puzzle; onNext: () => void }) {
   const { state, recordPuzzle, solveDaily } = useProgress();
   const [fen, setFen] = useState(puzzle.fen);
-  const [lineIndex, setLineIndex] = useState(0);
+  const [played, setPlayed] = useState<string[]>([]);
   const [lastMove, setLastMove] = useState<{ from: number; to: number } | null>(null);
   const [moveLog, setMoveLog] = useState<string[]>([]);
   const [solved, setSolved] = useState(false);
@@ -160,6 +161,7 @@ function PuzzleSolver({ puzzle, onNext }: { puzzle: Puzzle; onNext: () => void }
   const [attempts, setAttempts] = useState(0);
   const [busy, setBusy] = useState(false);
   const [shake, setShake] = useState(false);
+  const [earnedXp, setEarnedXp] = useState(0);
   const recorded = useRef(false);
   const previouslySolved = Boolean(state.puzzles[puzzle.id]);
 
@@ -169,7 +171,9 @@ function PuzzleSolver({ puzzle, onNext }: { puzzle: Puzzle; onNext: () => void }
     if (!recorded.current) {
       recorded.current = true;
       const daily = dailyPuzzle();
-      const isDaily = daily.id === puzzle.id;
+      const firstDaily = daily.id === puzzle.id && state.daily.date !== todayKey();
+      // Matches what recordPuzzle and solveDaily award.
+      setEarnedXp((previouslySolved ? 5 : 25) + (firstDaily ? 60 : 0));
       recordPuzzle({
         puzzleId: puzzle.id,
         rating: puzzle.rating,
@@ -177,7 +181,7 @@ function PuzzleSolver({ puzzle, onNext }: { puzzle: Puzzle; onNext: () => void }
         title: puzzle.title,
         theme: puzzle.theme,
       });
-      if (isDaily && (!state.daily.date || state.daily.date !== todayKey())) {
+      if (firstDaily) {
         solveDaily({ puzzleId: puzzle.id, title: puzzle.title });
       }
       playSound("star", state.sound);
@@ -186,22 +190,14 @@ function PuzzleSolver({ puzzle, onNext }: { puzzle: Puzzle; onNext: () => void }
 
   const handleMove = (move: Move) => {
     if (solved || busy) return;
-    const expectedUci = puzzle.solution[lineIndex];
-    if (!expectedUci) return;
-    const expectedFrom = parseSquare(expectedUci.slice(0, 2));
-    const expectedTo = parseSquare(expectedUci.slice(2, 4));
-    const expectedPromotion = expectedUci[4] as "q" | "r" | "b" | "n" | undefined;
-    const matches =
-      move.from === expectedFrom &&
-      move.to === expectedTo &&
-      (!expectedPromotion || (move.promotion ?? "q") === expectedPromotion);
-
     const board = new Chess(fen);
     const applied = board.move({ from: move.from, to: move.to, promotion: move.promotion });
     if (!applied) return;
     const san = applied.san ?? "";
+    const uci = `${squareName(applied.from)}${squareName(applied.to)}${applied.promotion ?? ""}`;
+    const answer = answerPuzzle(puzzle, played, uci);
 
-    if (!matches) {
+    if (!answer) {
       setAttempts((value) => value + 1);
       recordPuzzle({
         puzzleId: puzzle.id,
@@ -213,7 +209,7 @@ function PuzzleSolver({ puzzle, onNext }: { puzzle: Puzzle; onNext: () => void }
       setWrong(
         attempts === 0
           ? "Not the move. Look at every check, capture, and threat before you touch a piece."
-          : "Still not it. Slow down. What is the most forcing move on the board?",
+          : "Still not it. Slow down. Picture your opponent's best reply before you commit to a move.",
       );
       setShake(true);
       playSound("error", state.sound);
@@ -223,15 +219,15 @@ function PuzzleSolver({ puzzle, onNext }: { puzzle: Puzzle; onNext: () => void }
 
     setWrong(null);
     setMoveLog((log) => [...log, san]);
-    const nextIndex = lineIndex + 1;
 
-    if (nextIndex >= puzzle.solution.length) {
+    const replyUci = answer.reply;
+    if (!replyUci) {
       finish(board.fen());
       setLastMove({ from: applied.from, to: applied.to });
       return;
     }
 
-    const replyUci = puzzle.solution[nextIndex];
+    const afterReply = [...played, uci, replyUci];
     setFen(board.fen());
     setLastMove({ from: applied.from, to: applied.to });
     setBusy(true);
@@ -248,12 +244,11 @@ function PuzzleSolver({ puzzle, onNext }: { puzzle: Puzzle; onNext: () => void }
         setMoveLog((log) => [...log, reply.san ?? ""]);
         playSound(reply.flags.capture ? "capture" : "move", state.sound);
       }
-      const afterReply = nextIndex + 1;
-      if (afterReply >= puzzle.solution.length) {
-        finish(replyBoard.fen());
-      } else {
-        setLineIndex(afterReply);
+      if (reply && openLines(puzzle, afterReply).length) {
+        setPlayed(afterReply);
         setBusy(false);
+      } else {
+        finish(replyBoard.fen());
       }
     }, 650);
   };
@@ -261,7 +256,7 @@ function PuzzleSolver({ puzzle, onNext }: { puzzle: Puzzle; onNext: () => void }
   const reset = () => {
     recorded.current = false;
     setFen(puzzle.fen);
-    setLineIndex(0);
+    setPlayed([]);
     setLastMove(null);
     setMoveLog([]);
     setSolved(false);
@@ -271,7 +266,7 @@ function PuzzleSolver({ puzzle, onNext }: { puzzle: Puzzle; onNext: () => void }
     setBusy(false);
   };
 
-  const expected = puzzle.solution[lineIndex];
+  const expected = openLines(puzzle, played)[0]?.[played.length];
   const hintArrow = expected
     ? {
         from: expected.slice(0, 2),
@@ -293,7 +288,7 @@ function PuzzleSolver({ puzzle, onNext }: { puzzle: Puzzle; onNext: () => void }
           <p className="mt-1 max-w-lg text-[13px] leading-relaxed text-[var(--muted)]">{puzzle.brief}</p>
         </div>
         <div className="text-right">
-          <p className="label text-[var(--muted-2)]">Attempts</p>
+          <p className="label text-[var(--muted-2)]">Misses</p>
           <p className="mt-1 text-xl font-semibold tabular text-[var(--bone)]">{attempts}</p>
         </div>
       </div>
@@ -311,7 +306,7 @@ function PuzzleSolver({ puzzle, onNext }: { puzzle: Puzzle; onNext: () => void }
             />
           </div>
           <div className="mt-2 flex items-center justify-between label text-[var(--muted-2)]">
-            <span>{solved ? "Position solved" : "You are White · find the best move"}</span>
+            <span>{solved ? "Position solved" : `You are ${puzzle.orientation === "b" ? "Black" : "White"} · find the best move`}</span>
             <span>{moveLog.length ? moveLog.join(" ") : "No moves yet"}</span>
           </div>
         </div>
@@ -359,7 +354,7 @@ function PuzzleSolver({ puzzle, onNext }: { puzzle: Puzzle; onNext: () => void }
                 </div>
                 <div className="mt-1.5 flex items-center justify-between label">
                   <span className="text-[var(--muted-2)]">XP</span>
-                  <span className="text-[var(--bone-dim)]">+25</span>
+                  <span className="text-[var(--bone-dim)]">+{earnedXp}</span>
                 </div>
               </div>
               <div className="mt-4 flex flex-col gap-2">

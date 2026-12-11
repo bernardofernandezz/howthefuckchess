@@ -22,6 +22,7 @@ import {
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { AccountPrivacySection } from "@/components/account/account-privacy";
 import { Meter, PageHeader, StatBlock } from "@/components/page-kit";
 import { ALL_LESSONS, CHAPTERS, chapterProgress } from "@/lib/content/lessons";
 import { VAULT_GAMES } from "@/lib/content/vault";
@@ -74,8 +75,12 @@ function timeAgo(iso: string) {
   return new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(new Date(iso));
 }
 
+/** Shown in the activity log; older entries still count towards streaks and the 14-day chart. */
+const LOG_LENGTH = 24;
+
 function ProgressPage() {
-  const { state, reset, setSound } = useProgress();
+  const { state, reset, setSound, mode } = useProgress();
+  const account = mode === "account";
   const navigate = useNavigate();
   const [confirmReset, setConfirmReset] = useState(false);
   const rank = rankForXp(state.xp);
@@ -185,8 +190,11 @@ function ProgressPage() {
       return;
     }
     reset();
+    setConfirmReset(false);
     toast.success("The file is empty.", {
-      description: "Your progress has been wiped from this browser. The board remembers nothing.",
+      description: account
+        ? "Your progress has been wiped from your account, on every device. The board remembers nothing."
+        : "Your progress has been wiped from this browser. The board remembers nothing.",
     });
     void navigate({ to: "/start" });
   };
@@ -196,7 +204,7 @@ function ProgressPage() {
       <PageHeader
         title="Progress"
         lede="Lessons finished, puzzle rating, game record and recent activity."
-        meta="Saved in this browser"
+        meta={account ? "Saved to your account" : "Saved in this browser only"}
         aside={
           <div className="surface flex items-center gap-5 px-5 py-4">
             <StatBlock label="Streak" value={`${state.streak}d`} detail={`Best ${state.bestStreak}`} />
@@ -327,7 +335,7 @@ function ProgressPage() {
                 <h2 className="mt-1.5 text-[17px] font-semibold tracking-[-0.03em] text-[var(--bone)]">What you actually did</h2>
               </div>
               <span className="label text-[var(--muted-2)]">
-                Last {Math.min(state.activity.length, 24)} events
+                Last {Math.min(state.activity.length, LOG_LENGTH)} events
               </span>
             </div>
             <div className="surface mt-3 overflow-hidden">
@@ -339,7 +347,7 @@ function ProgressPage() {
                   <Link to="/learn" className="btn btn-primary btn-sm mt-4">Open the Long Game</Link>
                 </div>
               )}
-              {state.activity.map((item, index) => {
+              {state.activity.slice(0, LOG_LENGTH).map((item, index) => {
                 const meta = ACTIVITY_META[item.kind] ?? ACTIVITY_META.lesson;
                 const Icon = meta.icon;
                 return (
@@ -498,7 +506,7 @@ function ProgressPage() {
                 {confirmReset ? "Click again to erase" : "Reset everything"}
               </span>
               <span className="label text-[var(--muted-2)]">
-                {confirmReset ? "sure?" : "local"}
+                {confirmReset ? "sure?" : account ? "all devices" : "this browser"}
               </span>
             </button>
             {confirmReset && (
@@ -511,6 +519,8 @@ function ProgressPage() {
               </button>
             )}
           </section>
+
+          <AccountPrivacySection />
         </aside>
       </div>
     </div>

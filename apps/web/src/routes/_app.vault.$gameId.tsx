@@ -309,6 +309,7 @@ function VaultPlayer({ game }: { game: VaultGame }) {
                       {moment.quiz.options.map((option, optionIndex) => {
                         const chosen = selected === optionIndex;
                         const isCorrect = option.correct;
+                        const explained = chosen || (revealed && isCorrect);
                         const styles = chosen
                           ? isCorrect
                             ? "border-[var(--signal)]/60 bg-[var(--signal)]/[0.07]"
@@ -326,9 +327,9 @@ function VaultPlayer({ game }: { game: VaultGame }) {
                           >
                             <span className="flex items-center justify-between gap-2">
                               <span className="font-mono text-[11px] text-[var(--bone)]">{option.san}</span>
-                              {chosen && (isCorrect ? <Check size={12} className="text-[var(--signal)]" /> : <X size={12} className="text-[var(--coral)]" />)}
+                              {explained && (isCorrect ? <Check size={12} className="text-[var(--signal)]" /> : <X size={12} className="text-[var(--coral)]" />)}
                             </span>
-                            {revealed && chosen && (
+                            {explained && (
                               <span className={`mt-1 block text-[10.5px] leading-relaxed ${isCorrect ? "text-[var(--signal)]" : "text-[var(--coral)]"}`}>
                                 {option.why}
                               </span>
