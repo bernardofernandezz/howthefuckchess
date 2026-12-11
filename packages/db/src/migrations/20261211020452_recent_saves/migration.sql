@@ -1,0 +1,1 @@
+ALTER TABLE "user_progress" ADD COLUMN "recent_saves" text[] DEFAULT '{}'::text[] NOT NULL;
