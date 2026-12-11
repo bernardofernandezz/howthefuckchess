@@ -2,6 +2,7 @@ import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { ArrowRight, Check, ChevronRight, Play } from "lucide-react";
 import { useMemo } from "react";
 
+import { ConfirmEmailNotice } from "@/components/account/confirm-email";
 import { ChessBoard } from "@/components/chess/board";
 import { ExcerptCard, ResourceCard, RoutineList } from "@/components/guide";
 import { Meter, SectionHeading } from "@/components/page-kit";
@@ -78,6 +79,8 @@ function Home() {
           {doneBlocks === routine.length && " · today's plan is done"}
         </p>
       </header>
+
+      <ConfirmEmailNotice className="mt-5" />
 
       <div className="mt-6 grid grid-cols-1 gap-3 lg:grid-cols-12">
         {/* Next lesson */}

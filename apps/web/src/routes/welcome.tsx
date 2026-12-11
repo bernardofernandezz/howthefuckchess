@@ -1,56 +1,86 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, UserRound } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { PasswordField } from "@/components/account/password-field";
 import { PieceGlyph } from "@/components/chess/piece-glyph";
+import { Field } from "@/components/field";
+import { LegalLinks, TermsConsent } from "@/components/legal";
+import {
+  authErrorMessage,
+  EMAIL_MAX_LENGTH,
+  NAME_MAX_LENGTH,
+  NETWORK_ERROR,
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+} from "@/lib/account";
 import { authClient } from "@/lib/auth-client";
+import { LEGAL_VERSION } from "@/lib/legal";
 import { useProgress } from "@/lib/progress";
+import { safeRedirect } from "@/lib/redirect";
 
 export const Route = createFileRoute("/welcome")({
-  // Only same-site paths, so the link can't bounce people to another site.
-  validateSearch: (search: Record<string, unknown>): { redirect?: string } => {
-    const target = search.redirect;
-    return typeof target === "string" && target.startsWith("/") && !target.startsWith("//") ? { redirect: target } : {};
-  },
+  validateSearch: (search: Record<string, unknown>): { redirect?: string; mode?: "sign-in" } => ({
+    ...safeRedirect(search.redirect),
+    ...(search.mode === "sign-in" ? { mode: "sign-in" } : {}),
+  }),
   component: Welcome,
 });
 
-type Mode = "sign-up" | "sign-in";
-
 function Welcome() {
-  const { state, setAccess } = useProgress();
-  const target = Route.useSearch().redirect ?? "/";
-  const { data: session } = authClient.useSession();
+  const { access, mode: progressMode, setAccess } = useProgress();
+  const search = Route.useSearch();
+  const target = search.redirect ?? "/";
   const navigate = useNavigate();
-  const [mode, setMode] = useState<Mode>("sign-up");
+  // In the URL, so going back from another page returns to the same form.
+  const mode = search.mode ?? "sign-up";
   const [busy, setBusy] = useState(false);
+  const [accepted, setAccepted] = useState(false);
+  const signedIn = progressMode === "account";
+  /** Sign-up whose answer never came: the account may exist already. */
+  const unansweredSignUp = useRef<string | null>(null);
 
   // Signing in or up refreshes the session, which lands here and moves on.
   useEffect(() => {
-    if (session) void navigate({ href: target, replace: true });
-  }, [session, navigate, target]);
-  if (session) return null;
+    if (signedIn) void navigate({ href: target, replace: true });
+  }, [signedIn, navigate, target]);
+  if (signedIn) return null;
 
   const signingUp = mode === "sign-up";
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const email = String(form.get("email")).trim();
-    const password = String(form.get("password"));
+    const email = String(form.get("email") ?? "").trim();
+    const password = String(form.get("password") ?? "");
+    if (signingUp && !accepted) return;
     setBusy(true);
     try {
-      const { error } = signingUp
-        ? await authClient.signUp.email({ name: String(form.get("name")).trim(), email, password })
+      let { error } = signingUp
+        ? await authClient.signUp.email({
+            name: String(form.get("name") ?? "").trim(),
+            email,
+            password,
+            termsVersion: LEGAL_VERSION,
+          })
         : await authClient.signIn.email({ email, password });
-      if (error) {
-        toast.error(error.message || error.statusText);
-        return;
+      if (error?.code?.startsWith("USER_ALREADY_EXISTS") && unansweredSignUp.current === email) {
+        // The first try did create it: sign in with what was just typed instead.
+        const signIn = await authClient.signIn.email({ email, password });
+        if (!signIn.error) error = null;
       }
-      setAccess("account");
+      if (error) {
+        const message = authErrorMessage(error);
+        toast.error(message.title, { description: message.description });
+      }
+      // On success the session updates and the effect above moves on; any
+      // guest progress in this browser is then added to the account.
     } catch {
-      toast.error("Can't reach the server", { description: "Try again, or continue as a guest for now." });
+      if (signingUp) unansweredSignUp.current = email;
+      toast.error(NETWORK_ERROR.title, {
+        description: "Try again, or continue as a guest for now.",
+      });
     } finally {
       setBusy(false);
     }
@@ -59,6 +89,15 @@ function Welcome() {
   const asGuest = () => {
     setAccess("guest");
     void navigate({ href: target, replace: true });
+  };
+
+  const switchMode = () => {
+    setAccepted(false);
+    void navigate({
+      to: "/welcome",
+      search: { ...safeRedirect(search.redirect), ...(signingUp ? { mode: "sign-in" } : {}) },
+      replace: true,
+    });
   };
 
   return (
@@ -73,7 +112,7 @@ function Welcome() {
               howthefuck<em>chess</em>
             </span>
           </span>
-          {state.access === "guest" && (
+          {access === "guest" && (
             <Link to="/" className="btn btn-ghost btn-sm">
               Cancel
             </Link>
@@ -85,53 +124,96 @@ function Welcome() {
             {signingUp ? "Create your account." : "Welcome back."}
           </h1>
           <p className="mt-3 text-[15px] leading-relaxed text-[var(--muted)]">
-            {signingUp ? "Free. Takes a few seconds." : "Sign in to pick up where you left off."}
+            {signingUp
+              ? "Free. Your progress is saved to your account and syncs across your devices."
+              : "Sign in to pick up where you left off, on any device."}
           </p>
 
-          <form onSubmit={submit} className="surface-raised mt-6 flex flex-col gap-3 p-5 md:p-6">
+          <form onSubmit={submit} className="surface-raised mt-6 flex flex-col gap-4 p-5 md:p-6">
             {signingUp && (
-              <input name="name" required autoComplete="name" placeholder="Your name" aria-label="Name" className="field" />
+              <Field
+                label="Name"
+                name="name"
+                required
+                maxLength={NAME_MAX_LENGTH}
+                autoComplete="name"
+                disabled={busy}
+              />
             )}
-            <input
+            <Field
+              label="Email"
               name="email"
               type="email"
               required
+              maxLength={EMAIL_MAX_LENGTH}
               autoComplete="email"
-              placeholder="Email"
-              aria-label="Email"
-              className="field"
+              inputMode="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              disabled={busy}
             />
-            <input
+            <PasswordField
+              // Remount when switching modes so the browser offers the right autofill.
+              key={mode}
+              label="Password"
               name="password"
-              type="password"
               required
-              minLength={8}
+              minLength={signingUp ? PASSWORD_MIN_LENGTH : undefined}
+              maxLength={PASSWORD_MAX_LENGTH}
               autoComplete={signingUp ? "new-password" : "current-password"}
-              placeholder={signingUp ? "Password (8+ characters)" : "Password"}
-              aria-label="Password"
-              className="field"
+              hint={
+                signingUp
+                  ? `At least ${PASSWORD_MIN_LENGTH} characters. A short phrase is easy to remember.`
+                  : undefined
+              }
+              disabled={busy}
             />
-            <button type="submit" className="btn btn-primary btn-lg mt-1" disabled={busy}>
-              {busy ? "One moment…" : signingUp ? "Create account" : "Sign in"} <ArrowRight size={16} />
+            {!signingUp && (
+              <Link
+                to="/forgot-password"
+                search={safeRedirect(search.redirect)}
+                className="label -mt-1 self-end underline underline-offset-2 hover:text-[var(--bone)]"
+              >
+                Forgot your password?
+              </Link>
+            )}
+            {signingUp && (
+              <TermsConsent checked={accepted} onChange={setAccepted} disabled={busy} />
+            )}
+            <button
+              type="submit"
+              className="btn btn-primary btn-lg mt-1"
+              disabled={busy || (signingUp && !accepted)}
+            >
+              {busy ? "One moment…" : signingUp ? "Create account" : "Sign in"}{" "}
+              <ArrowRight size={16} />
             </button>
             <button
               type="button"
               className="btn btn-ghost btn-sm self-center"
-              onClick={() => setMode(signingUp ? "sign-in" : "sign-up")}
+              onClick={switchMode}
+              disabled={busy}
             >
               {signingUp ? "Already have an account? Sign in" : "New here? Create an account"}
             </button>
           </form>
 
-          {state.access !== "guest" && (
+          {access !== "guest" && (
             <div className="mt-6 flex flex-col items-center gap-2">
               <button type="button" className="btn btn-outline btn-lg w-full" onClick={asGuest}>
                 <UserRound size={16} /> Continue as guest
               </button>
-              <p className="label text-center">Progress stays in this browser only.</p>
+              <p className="label text-center">
+                Guest progress stays in this browser only. Create an account later and it comes with
+                you.
+              </p>
             </div>
           )}
         </main>
+
+        <footer className="flex justify-center pb-2">
+          <LegalLinks newTab className="justify-center" />
+        </footer>
       </div>
     </div>
   );
