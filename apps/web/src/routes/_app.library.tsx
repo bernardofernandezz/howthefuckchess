@@ -85,7 +85,7 @@ function Library() {
             <h2 id="roadmap-title" className="text-[20px] font-semibold tracking-[-0.03em] text-[var(--bone)]">
               Roadmap
             </h2>
-            <p className="mt-1 text-[14px] text-[var(--muted)]">Five stages. Select one to see what to read and practise.</p>
+            <p className="mt-1 text-[14px] text-[var(--muted)]">Five stages. Select one to see what to read and practice.</p>
           </div>
           {stage && (
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setStageId(null)}>
@@ -136,7 +136,7 @@ function Library() {
 
         {stage && (
           <div className="surface mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-            <span className="label">Practise it here</span>
+            <span className="label">Practice it here</span>
             {stage.chapterIds.map((id) => {
               const chapter = chapterById(id);
               if (!chapter) return null;

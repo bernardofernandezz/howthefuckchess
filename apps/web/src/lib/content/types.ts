@@ -62,7 +62,14 @@ export interface Puzzle {
   theme: string;
   rating: number;
   fen: string;
+  /** Main line in UCI ("e2e4", "b7a8q"): the solver's move, the opponent's reply, the solver's move... */
   solution: string[];
+  /**
+   * Other complete lines from the same start position, for when more than one solver move wins. Every
+   * move as good as the main one must be covered. Each line ends on a solver move and may be shorter than `solution`.
+   * Lines that share the same moves must also share the opponent's next reply.
+   */
+  alternates?: string[][];
   why: string;
   hint: string;
   brief: string;

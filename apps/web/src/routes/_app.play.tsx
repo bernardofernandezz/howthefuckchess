@@ -279,7 +279,7 @@ function Play() {
 
         <div className="mt-8 flex flex-wrap items-center gap-3">
           <p className="text-[14px] font-medium text-[var(--bone)]">You play</p>
-          <div className="flex gap-1.5" role="radiogroup" aria-label="Your colour">
+          <div className="flex gap-1.5" role="radiogroup" aria-label="Your color">
             {SIDES.map((side) => (
               <button
                 key={side.id}
@@ -339,7 +339,7 @@ function Play() {
           <div className="surface flex items-start gap-3 p-4">
             <Shield size={17} className="mt-0.5 shrink-0 text-[var(--signal)]" />
             <p className="text-[12.5px] leading-relaxed text-[var(--muted)]">
-              <span className="font-medium text-[var(--bone)]">How it works.</span> Pick a colour and an opponent. There
+              <span className="font-medium text-[var(--bone)]">How it works.</span> Pick a color and an opponent. There
               is no clock. Drag or tap pieces to move, right-click to draw arrows, and take back moves while the game is in
               progress. Every result is saved to your record.
             </p>

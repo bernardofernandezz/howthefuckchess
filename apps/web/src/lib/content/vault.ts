@@ -6,7 +6,7 @@ export const VAULT_GAMES: VaultGame[] = [
     title: "The Opera Game",
     players: "Paul Morphy vs. Duke Karl / Count Isouard",
     year: "1858",
-    event: "Paris Opera House",
+    event: "Italian Opera, Paris",
     result: "1–0",
     blurb:
       "Morphy played this during an evening at the opera. It is seventeen moves of pure development: every piece joins, nothing is wasted, and the queen is spent like loose change.",
@@ -18,37 +18,37 @@ export const VAULT_GAMES: VaultGame[] = [
       {
         ply: 20,
         title: "A knight for a tempo",
-        note: "Morphy gives a knight on b5 to tear open the c-file and keep Black's king in the middle. Material is not the scoreboard yet; time is.",
+        note: "Black played 9...b5 to chase the bishop. Morphy took the pawn with his knight instead, and 11.Bxb5+ comes next: two pawns, a check, and a black king that never leaves the center. Material is not the scoreboard yet; time is.",
       },
       {
         ply: 30,
         title: "The queen is bait",
-        note: "Black has survived the first wave. Morphy finishes with a queen sacrifice that deflects the last defender of d8.",
+        note: "Black has survived the first wave and is even a piece up. But the king is still on e8, the bishop on g5 covers d8, and a single knight on d7 blocks the d-file.",
         quiz: {
           prompt: "White to move. How does Morphy force mate in two?",
           options: [
             {
+              san: "Rxd7",
+              correct: false,
+              why: "The rook takes the blocker, but 16...Kxd7 takes the rook. White still has queen checks, yet with best play they only lead to a draw.",
+            },
+            {
               san: "Qb8+",
               correct: true,
-              why: "Qb8+!! deflects the knight from d7. After Nxb8, Rd8# is mate. The queen was never the point.",
+              why: "Qb8+!! drags the knight off d7, because 16...Nxb8 is Black's only legal move. The d-file is open, and 17.Rd8# is mate. The queen was never the point.",
             },
             {
               san: "Qxe6+",
               correct: false,
-              why: "It wins the queen, but Black's king escapes and the game continues. Morphy wants the king, not the material.",
-            },
-            {
-              san: "Rd8+",
-              correct: false,
-              why: "Black's rook on d7 simply takes it. Checks are only forcing if the opponent has no good answer.",
+              why: "That only trades queens: 16...fxe6, and White is left a piece down for two pawns with no attack. Morphy wants the king, not a swap.",
             },
           ],
         },
       },
       {
         ply: 32,
-        title: "The last defender leaves",
-        note: "The knight takes the queen and leaves d8 unguarded. Morphy's rook delivers the quietest, loudest mate in chess.",
+        title: "The d-file opens",
+        note: "The knight had to take the queen, and nothing blocks the d-file anymore. 17.Rd8# follows, with the bishop on g5 protecting the rook: the quietest, loudest mate in chess.",
       },
     ],
   },
@@ -67,26 +67,26 @@ export const VAULT_GAMES: VaultGame[] = [
       "1.e4 e5 2.f4 exf4 3.Bc4 Qh4+ 4.Kf1 b5 5.Bxb5 Nf6 6.Nf3 Qh6 7.d3 Nh5 8.Nh4 Qg5 9.Nf5 c6 10.g4 Nf6 11.Rg1 cxb5 12.h4 Qg6 13.h5 Qg5 14.Qf3 Ng8 15.Bxf4 Qf6 16.Nc3 Bc5 17.Nd5 Qxb2 18.Bd6 Bxg1 19.e5 Qxa1+ 20.Ke2 Na6 21.Nxg7+ Kd8 22.Qf6+ Nxf6 23.Be7#",
     moments: [
       {
-        ply: 35,
+        ply: 36,
         title: "The bishop walks into the fire",
-        note: "18.Bd6!! blocks the black queen's defence of g7 and offers a bishop. Anderssen has already decided that his own rooks are expendable.",
+        note: "With both rooks under attack, Anderssen played 18.Bd6!?, covering e7 and f8 and leaving the rooks to their fate. Calmer moves such as 18.Re1 or 18.d4 were stronger, but nobody would remember them. Kieseritzky took the one on g1 (taking on a1 with check first was the tougher defense). The other rook is still hanging, and so far Black's queen guards g7 along the long diagonal.",
         quiz: {
-          prompt: "Black to move. What is White's point after 18.Bd6?",
+          prompt: "White to move. How does Anderssen keep the attack rolling?",
           options: [
             {
-              san: "Bxg1",
+              san: "Nxg7+",
+              correct: false,
+              why: "Right idea, one move too soon. The queen on b2 still sees all the way to g7, so 19...Qxg7 simply takes the knight.",
+            },
+            {
+              san: "Nc7+",
+              correct: false,
+              why: "It forks the king and the a8 rook, but 19...Kd8 steps aside, and the knight has left the square that made the attack work. White's winning position shrinks to roughly even.",
+            },
+            {
+              san: "e5",
               correct: true,
-              why: "Black accepts the rook, but 19.e5! traps the queen and opens the a1–h8 diagonal for the bishop. The sacrifice buys exactly the tempo White needs.",
-            },
-            {
-              san: "Qxb2",
-              correct: false,
-              why: "Grabbing the b2 pawn is too slow. White's attack arrives first with e5 and Nxg7+.",
-            },
-            {
-              san: "cxb5",
-              correct: false,
-              why: "Black is already behind in the race. Taking the bishop on b5 does nothing about White's pieces aimed at the king.",
+              why: "19.e5! slams the long diagonal shut, so the queen no longer guards g7. The threat is 20.Nxg7+ Kd8 21.Bc7#. The other rook falls on a1 with check, and Anderssen lets it go.",
             },
           ],
         },
@@ -94,32 +94,32 @@ export const VAULT_GAMES: VaultGame[] = [
       {
         ply: 40,
         title: "A queen for a diagonal",
-        note: "21.Nxg7+ starts the final combination. The knight clears the e-file and the bishop finds its diagonal. Every remaining white piece has a job.",
+        note: "Black is two rooks and a bishop up, and 20...Na6 has just covered c7. But White's bishop, knights, and queen are all within reach of the king, and most of Black's army is still at home.",
         quiz: {
           prompt: "White to move. Which move begins the forced mate?",
           options: [
             {
               san: "Nxg7+",
               correct: true,
-              why: "Nxg7+ forces the king to d8 and clears the way for Qf6+. The rest is a forced sequence: Qf6+ Nxf6 Be7#.",
+              why: "Nxg7+ leaves d8 as the king's only square and opens the f-file for the queen. Then 22.Qf6+! Nxf6 23.Be7# finishes it.",
             },
             {
-              san: "Qf6",
+              san: "Nc7+",
               correct: false,
-              why: "Nxf6 simply captures the queen. A sacrifice has to be forcing; this one isn't yet.",
+              why: "21...Kd8 22.Nxa6 wins back a knight, but the attack goes with it. Black has time for 22...Bb6 and is winning with all that extra material.",
             },
             {
               san: "Nf6+",
               correct: false,
-              why: "The knight on d5 cannot reach f6, and Black's king is not in check. The move does not exist.",
+              why: "Wrong knight. After 21...gxf6 White has given up the piece that controls c7 and e7, there is no mate, and Black is winning.",
             },
           ],
         },
       },
       {
         ply: 44,
-        title: "Mate with the least valuable piece",
-        note: "After 22.Qf6+!! Nxf6, the black knight leaves e7. 23.Be7# is mate. The queen gave her life so a bishop could take the last square.",
+        title: "The bishop takes the last square",
+        note: "22.Qf6+! pulled the knight off g8, where it was guarding e7. Now 23.Be7# is mate, with two knights and a bishop against almost an entire army. By Kieseritzky's own account he resigned after 20.Ke2, so this finish may never have been played on the board.",
       },
     ],
   },
@@ -128,10 +128,10 @@ export const VAULT_GAMES: VaultGame[] = [
     title: "The Evergreen Game",
     players: "Adolf Anderssen vs. Jean Dufresne",
     year: "1852",
-    event: "Berlin, casual game",
+    event: "Casual game, probably Berlin",
     result: "1–0",
     blurb:
-      "Anderssen's other immortal. A queen sacrifice, a quiet rook move that computers still love, and a final position where every white piece is doing something illegal to the black king.",
+      "Anderssen's other immortal. A queen sacrifice, a quiet rook move that analysts have argued about ever since, and a final position where two bishops and a pawn do something that should be illegal to the black king.",
     difficulty: "classic",
     accent: "#91a988",
     pgn:
@@ -140,24 +140,24 @@ export const VAULT_GAMES: VaultGame[] = [
       {
         ply: 36,
         title: "The quiet move in the storm",
-        note: "19.Rad1!! is the move that turns a wild attack into a forced win. The rook joins the d-file while Black's queen is busy on f3. Quiet moves are the scariest kind.",
+        note: "Anderssen has given up a knight to crack open the king's position, and his pawn on f6 is a bone in Black's throat. But Black has threats too: ...Qxf3 is coming, and the g8 rook pins the g2 pawn, so White could not recapture.",
         quiz: {
-          prompt: "White to move. Which move keeps the attack forcing?",
+          prompt: "White to move. Which move did Anderssen choose?",
           options: [
-            {
-              san: "Rad1",
-              correct: true,
-              why: "Rad1!! brings the last piece into the attack. The rook on d1 supports the d-file invasion and makes Rxe7+ work. Every white piece is now involved.",
-            },
             {
               san: "Rxe7+",
               correct: false,
-              why: "The rook on e1 can take on e7, but Black recaptures and White has spent the attack's fuel early. The d1 rook has to join first.",
+              why: "The right blow at the wrong moment. After 19...Nxe7 White has nothing on the d-file to follow up with, and he is simply a rook down. The other rook has to join first.",
             },
             {
-              san: "Qxf3",
+              san: "Rad1",
+              correct: true,
+              why: "19.Rad1! brings in the last piece and lets Black take the knight. After 19...Qxf3? 20.Rxe7+! White wins. Cooler defense, such as 19...Bd4, would have held the balance, so call it a brilliant trap, not a forced win. Quiet moves are the scariest kind.",
+            },
+            {
+              san: "Bxe7",
               correct: false,
-              why: "White's queen is on b3, not in range of f3. Even if it were, trading queens would let Black's king breathe.",
+              why: "It wins a knight back, but 19...Qxf3 takes one too and threatens mate on g2. White has spent his attack and Black is winning.",
             },
           ],
         },
@@ -165,12 +165,12 @@ export const VAULT_GAMES: VaultGame[] = [
       {
         ply: 40,
         title: "The queen goes too",
-        note: "21.Qxd7+!! begins the final sacrifice. Black's king is dragged out of its castle and into a crossfire of bishops.",
+        note: "Black took the rook on e7, and that loses at once (20...Kd8 would have lasted longer). 21.Qxd7+!! Kxd7 drags the king into the open, where 22.Bf5+ is double check from the bishop and the d1 rook. It is mate in four.",
       },
       {
         ply: 46,
         title: "A bishop from nowhere",
-        note: "After both bishops check in sequence, 24.Bxe7# ends it. The black king is surrounded by its own pieces and the white bishop has the final word.",
+        note: "The light-squared bishop gave the last two checks. Now its partner strikes from a3: 24.Bxe7#. The king is boxed in by his own rook and pawn, the bishop on d7 covers e8, and the f6 pawn protects e7 and covers g7.",
       },
     ],
   },
@@ -179,7 +179,7 @@ export const VAULT_GAMES: VaultGame[] = [
     title: "The Game of the Century",
     players: "Donald Byrne vs. Bobby Fischer",
     year: "1956",
-    event: "Rosenwald Memorial, New York",
+    event: "Rosenwald Trophy, New York",
     result: "0–1",
     blurb:
       "A 13-year-old Fischer gives up his queen on move 17 and gets a rook, two bishops, and a pawn — plus the rest of the board. The game is a lesson in what initiative is actually worth.",
@@ -191,24 +191,24 @@ export const VAULT_GAMES: VaultGame[] = [
       {
         ply: 33,
         title: "The queen sacrifice",
-        note: "17...Be6!! leaves the black queen hanging on b6. White's bishop is on c5, one move away from taking it. Fischer is offering the most valuable piece on the board to keep the attack alive.",
+        note: "Byrne's bishop on c5 attacks the black queen, and his own queen attacks the knight on c3. The obvious job is to rescue the queen. Fischer, thirteen years old, sees something better.",
         quiz: {
-          prompt: "Black to move. Why would Fischer allow Bxb6?",
+          prompt: "Black to move. What does Fischer play?",
           options: [
             {
-              san: "Be6",
-              correct: true,
-              why: "Because after 18.Bxb6 Bxc4+ every remaining black piece joins the attack. White's king is stuck in the middle and Black gets a rook, two bishops, and a pawn for the queen — plus the initiative.",
-            },
-            {
-              san: "Qxb2",
+              san: "Qxc5",
               correct: false,
-              why: "The queen on b6 is attacked by the c5 bishop. Grabbing another pawn ignores the problem. 18.Bxb6 wins the queen.",
+              why: "It looks like a way out, but after 18.Qxc5 Nxd1 Black has only a rook and a bishop for the queen, and the attack is over.",
             },
             {
               san: "Nxd1",
               correct: false,
-              why: "The knight is on c3, not near d1. Black needs to make White's king the target, not chase material.",
+              why: "A rook is not enough. After 18.Bxb6 axb6 19.Qb3 White threatens Bxf7+ and hits the stranded knight on d1, so the knight falls too.",
+            },
+            {
+              san: "Be6",
+              correct: true,
+              why: "17...Be6!! leaves the queen hanging. After 18.Bxb6 Bxc4+ Black gets a rook, two bishops, and a pawn for her, plus the initiative. Taking the other way is worse: 18.Bxe6 Qb5+ leads to a smothered mate. Byrne's best was 18.Qxc3, and Black is still on top.",
             },
           ],
         },
@@ -216,32 +216,32 @@ export const VAULT_GAMES: VaultGame[] = [
       {
         ply: 35,
         title: "The windmill begins",
-        note: "After 18.Bxb6, Black's bishop on c4 delivers a discovered check. White's king is dragged around the board while Black collects material.",
+        note: "Byrne has taken the queen, and now both the knight on c3 and the bishop on e6 are under attack. Fischer has no time for a slow move.",
         quiz: {
-          prompt: "Black to move. What kind of tactic is Bxc4+?",
+          prompt: "Black to move. How does Fischer start collecting?",
           options: [
+            {
+              san: "axb6",
+              correct: false,
+              why: "The natural recapture is too slow. 19.Qxc3 picks off the knight the whole attack depends on, and Black has nothing real to show for the queen.",
+            },
             {
               san: "Bxc4+",
               correct: true,
-              why: "Bxc4+ is a discovered check: the bishop moves with check while the e8 rook's line opens up. Black gets material while White's king runs.",
-            },
-            {
-              san: "Qxb2",
-              correct: false,
-              why: "The queen is already gone — White captured it on b6. The check is the only forcing move.",
+              why: "18...Bxc4+ takes a bishop with check, and after 19.Kg1 Ne2+ the windmill turns. Each time the knight leaves e2 it uncovers another check from the bishop: ...Nxd4+ grabs a pawn, and ...Nc3+ comes back in time for ...axb6, hitting White's queen.",
             },
             {
               san: "Nxd1",
               correct: false,
-              why: "The knight on c3 can reach d1, but it gives up the discovered check. Fischer chose the forcing line for a reason.",
+              why: "It wins a rook but lets 19.Bxe6 remove the key bishop. Without that bishop there is no windmill, and Black never gets enough for the queen.",
             },
           ],
         },
       },
       {
-        ply: 49,
-        title: "A rook for a queen",
-        note: "After 24...Ra4! and 25...Nxd1, Black has a rook, two bishops, and a pawn for the queen. More importantly, White's remaining rook is stuck and Black's pieces are everywhere. Material is tied; the position is not.",
+        ply: 50,
+        title: "More than enough for a queen",
+        note: "After 24...Ra4! and 25...Nxd1, Black has a rook, two bishops, and a pawn for the queen. White's other rook is still shut in on h1, the a2 and f2 pawns are about to fall, and Black's pieces are everywhere. Byrne sportingly let the kid finish: mate came on move 41.",
       },
     ],
   },
