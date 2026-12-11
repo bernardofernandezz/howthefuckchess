@@ -10,7 +10,9 @@
     "start": "vite",
     "check-types": "tsc -b ../../packages/api && vite build && tsc --noEmit",
     "generate-pwa-assets": "pwa-assets-generator",
-    "env:generate": "varlock codegen"
+    "env:generate": "varlock codegen",
+    "check:content": "node scripts/validate-content.mjs",
+    "analyze:content": "node scripts/analyze-content.mjs"
   },
   "dependencies": {
     "@howthefuckchess/api": "workspace:*",
@@ -44,6 +46,7 @@
     "@vite-pwa/assets-generator": "^2.0.0",
     "@vitejs/plugin-react": "^6.3.0",
     "postcss": "^8.5.32",
+    "stockfish": "^19.0.1",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "vite": "^8.3.8"

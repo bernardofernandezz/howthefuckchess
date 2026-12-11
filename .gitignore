@@ -5,6 +5,7 @@ node_modules
 
 # Build outputs
 dist
+dist-vercel
 build
 *.tsbuildinfo
 
@@ -56,3 +57,6 @@ coverage
 .cache
 tmp
 temp
+
+# Production deploy secrets
+deploy/.env
